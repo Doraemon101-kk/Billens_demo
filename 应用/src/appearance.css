@@ -79,3 +79,4 @@ aside .sync{padding-right:36px}
 .closet .import{padding:8px 12px;color:white;background:#242631;border-radius:10px}
 .closet .import:hover{background:#424656}.closet .skinTabs{padding:5px;border-radius:14px}.closet .skinTabs button{flex:1;justify-content:center;border-radius:10px;padding:10px;gap:6px;min-width:fit-content}
 .closet.dragPack{outline:3px dashed var(--red);outline-offset:-7px}
+.skinPickHint{margin:12px 0 4px;color:#536172;font-size:14px}.closet .skinTabs{display:flex;flex-wrap:wrap;gap:10px;background:transparent;padding:0}.closet .skinTabs button{flex:1 1 155px;min-height:50px;border:1px solid #d8dfe8;border-radius:12px;padding:10px 16px;font-size:16px;font-weight:650;background:#fff;color:#20232e}.closet .skinTabs button[aria-pressed=true]{border-color:var(--red,#fa382b);color:var(--red,#fa382b);box-shadow:0 0 0 1px currentColor}.closet .skinTabs button:focus-visible{outline:2px solid #46546a;outline-offset:3px}

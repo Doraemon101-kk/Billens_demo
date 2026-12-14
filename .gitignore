@@ -43,3 +43,7 @@ node_modules/
 .env*
 *.pem
 *.key
+!/皮肤/八条的四季.zip
+!/docs/
+/docs/*
+!/docs/billens-demo-batiao.png

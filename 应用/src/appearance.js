@@ -38,7 +38,7 @@ function decorate(){
  const aside=$('aside')
  aside.insertAdjacentHTML('beforeend','<button class="helpButton" title="使用帮助 · F1" aria-label="使用帮助" onclick="openGuide()">'+helpArt(19)+'</button>')
  aside.querySelector('.logo').insertAdjacentHTML('afterend','<button class="versionBtn" onclick="aboutApp()" title="关于花迹 · Billens与使用帮助">v'+esc(books.version)+icon('ChevronRight',12)+'</button>')
- aside.querySelector('.sync').insertAdjacentHTML('beforebegin','<button class="nav wardrobe" title="皮肤" onclick="wardrobe()">'+icon('Palette',20)+'<span>皮肤</span></button>')
+ aside.querySelector('.sync').insertAdjacentHTML('beforebegin','<button class="nav wardrobe" title="皮肤" onclick="wardrobe()">'+icon('Palette',20)+'<span>换皮肤</span></button>')
  if(!skin())return
  aside.querySelector('.sync').insertAdjacentHTML('beforebegin',creditLine())
  if(look[4]){
@@ -103,8 +103,8 @@ function wardrobe(keep=false){
   return '<button class="'+(on?'chosen':'')+'" aria-pressed="'+on+'" onclick="selectSkin('+i+')">'+(on?icon('Check',15):'')+esc(name)+'</button>'
  }
  const toggle=(name,i)=>'<button class="choice row" role="switch" aria-checked="'+!!look[i]+'" onclick="modify('+i+','+(1-look[i])+')">'+name+'<i></i></button>'
- dialog.innerHTML='<div class="row"><h2>我的皮肤</h2><div class="flex"><button class="import" onclick="document.getElementById(\'pack\').click()">'+icon('Upload',16)+'导入皮肤</button><button aria-label="关闭" onclick="dialog.close()">'+icon('X',22)+'</button></div></div>'+
- '<div class="seg skinTabs space">'+tab('原皮',-1)+packs.map(tab).join('')+'</div><input type="file" id="pack" accept=".zip" hidden style="display:none" onchange="importTheme(this.files[0])"><p id="packMsg"></p>'+creditLine()+
+ dialog.innerHTML='<div class="row"><h2>换皮肤</h2><div class="flex"><button class="import" onclick="document.getElementById(\'pack\').click()">'+icon('Upload',16)+'导入皮肤</button><button aria-label="关闭" onclick="dialog.close()">'+icon('X',22)+'</button></div></div>'+
+ '<p class="skinPickHint">'+(packs.length?'点下面的名字就能换，不用选文件。':'可从右上角添加自己的皮肤。')+'</p><div class="seg skinTabs space">'+tab('默认外观',-1)+packs.map(tab).join('')+'</div><input type="file" id="pack" accept=".zip" hidden style="display:none" onchange="importTheme(this.files[0])"><p id="packMsg"></p>'+creditLine()+
  (!skin()?'<div class="skinEmpty">'+icon('Palette',32)+'<h3>默认外观</h3><p>'+(packs.length?'点选上方皮肤即可切换，或将 ZIP 拖进此处。':'将皮肤 ZIP 拖进此处，或点击右上角导入。')+'</p></div>':
  '<div class="mini"><div>'+icon('ShoppingBag',23)+'<strong>'+esc(theme.walls[look[1]].label)+'</strong></div>'+sticker(0)+'</div>'+
  '<div class="row space"><h3>壁纸</h3><button class="link" onclick="modify(-1)">'+icon('Shuffle',15)+'随机搭配</button></div><div class="swatches">'+theme.walls.map((w,i)=>'<button title="'+esc(w.label)+'" aria-label="'+esc(w.label)+'" aria-pressed="'+(i===look[1])+'" onclick="modify(1,'+i+')"><img src="'+asset('wall',i)+'" alt=""></button>').join('')+'</div>'+
