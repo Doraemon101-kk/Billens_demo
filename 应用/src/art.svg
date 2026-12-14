@@ -1,0 +1,27 @@
+<svg viewBox="0 0 330 260" class="art" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="front" x2=".8" y2="1"><stop stop-color="#fffef2"/><stop offset=".55" stop-color="#ffe7d8"/><stop offset="1" stop-color="#ffb198"/></linearGradient>
+<linearGradient id="side" x2="1" y2=".5"><stop stop-color="#ff9571"/><stop offset="1" stop-color="#fff2dc"/></linearGradient>
+<linearGradient id="ticket" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#ffa189"/></linearGradient>
+<linearGradient id="red" x2=".8" y2="1"><stop stop-color="#ffb290"/><stop offset=".4" stop-color="#ff5e48"/><stop offset="1" stop-color="#da1016"/></linearGradient>
+<linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fffadc"/><stop offset=".6" stop-color="#ffcf66"/><stop offset="1" stop-color="#ff9b4c"/></linearGradient>
+<filter id="shadow" x="-60%" y="-60%" width="240%" height="240%"><feDropShadow dx="-5" dy="13" stdDeviation="10" flood-color="#b7200b" flood-opacity=".32"/></filter>
+<path id="star" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12" fill="#fffad9"/>
+</defs>
+<g transform="rotate(-23 171 140)" stroke="#fff" opacity=".32"><ellipse cx="171" cy="140" rx="166" ry="60"/><ellipse cx="171" cy="140" rx="184" ry="76" stroke-dasharray="3 8"/></g>
+<use href="#star" x="89" y="56"/><use href="#star" x="292" y="145"/><use href="#star" transform="translate(263 30) scale(.65)"/><circle cx="33" cy="144" r="3" fill="#ffe7a8"/>
+<g filter="url(#shadow)" transform="rotate(12 200 100)">
+<path fill="url(#ticket)" d="M151 120V34q0-9 9-9h65q10 0 10 9v86Z"/><path stroke="#ff987a" stroke-linecap="round" stroke-width="5" d="M168 45h29m-29 12h49m-49 12h42"/>
+</g>
+<g filter="url(#shadow)" transform="rotate(-11 172 149)">
+<path fill="url(#side)" d="M212 94l41 10 2 92q0 7-9 9l-32 8Z"/>
+<path fill="#ef694d" d="M97 91l37-8 119 21-41 6Z"/>
+<path fill="url(#front)" stroke="#fff0db" stroke-width="1.5" d="M95 96q1-6 7-5l112 16q6 1 6 7l3 94q0 7-8 6L89 194q-6-1-5-8Z"/>
+<path stroke="#ffa183" stroke-width="9" stroke-linecap="round" d="M122 112C120 42 202 55 195 122"/>
+<path stroke="#fff0da" stroke-width="7" stroke-linecap="round" d="M121 111C118 40 199 53 194 120"/>
+<g transform="matrix(1 .15 -.06 1 109 171)"><text font-family="Arial" font-weight="1000" font-size="51" letter-spacing="-3" fill="#fa3926">JD</text><circle cx="70" cy="-5" r="5" fill="#fa3926"/></g>
+</g>
+<g filter="url(#shadow)" transform="translate(235 192) rotate(12)">
+<path d="M-40 -17L7 -29 42 -13 -5 1Z" fill="#ffad90"/><path d="M-40 -17L-5 1V41L-40 22Z" fill="#d82c1a"/><path d="M-5 1L42 -13V26L-5 41Z" fill="url(#red)"/><path d="M-27 -21L-14 -24 20 -7V10L9 14V-3Z" fill="url(#gold)"/></g>
+<g transform="translate(63 106) rotate(-27)" filter="url(#shadow)"><ellipse rx="19" ry="23" cx="-4" cy="1" fill="#ff9835"/><ellipse rx="19" ry="23" fill="url(#gold)" stroke="#fff4b6" stroke-width="2"/><text x="-9" y="10" fill="#f8922b" font-size="28" font-family="Arial" font-weight="900">¥</text></g>
+<use href="#star" x="105" y="207"/></svg>

@@ -1,4 +1,4 @@
-# Only the application, documentation and the approved optional pack.
+# Publish only source and documentation; keep all data and skin packs local.
 /*
 !/.gitignore
 !/README.md
@@ -6,7 +6,6 @@
 !/一键启动.cmd
 !/应用/
 /应用/*
-!/应用/花迹.exe
 !/应用/src/
 /应用/src/*
 !/应用/src/Ledger.cs
@@ -25,7 +24,6 @@
 !/皮肤/
 /皮肤/*
 !/皮肤/README.md
-!/皮肤/八条的四季.zip
 # Runtime data, private preferences and caches
 数据/
 外观/
@@ -40,3 +38,8 @@
 __pycache__/
 .venv/
 node_modules/
+*.zip
+*.exe
+.env*
+*.pem
+*.key

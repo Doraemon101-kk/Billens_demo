@@ -1,0 +1,4 @@
+# Billens for Windows is a C#/.NET Framework application.
+# No Python packages are needed to build or run the application.
+# Optional smoke test: Python 3.9+ standard library only (src/check.py).
+# Optional UI test: Node.js and Playwright (src/theme-test.cjs).
