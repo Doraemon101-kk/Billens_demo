@@ -34,3 +34,18 @@ aside{overflow:auto}.traceTabs{display:grid;grid-template-columns:repeat(4,1fr);
 @media(max-width:700px){#monthSheet{padding:13px}.calGrid{gap:3px}#monthSheet .calDay{height:60px;border-radius:8px}.calDay span{font-size:10px}.calDay small{font-size:10px}.dateTrigger{font-size:12px;padding-inline:6px;gap:3px}header .dateTrigger svg:last-child{display:none}#monthSheet .calActions{font-size:12px;gap:4px}}
 
 @media(max-width:700px){body aside .helpButton{width:30px}body aside .nav{font-size:clamp(8px,2.25vw,11px)}}
+.lensTabs{display:flex;flex-wrap:wrap;background:#e8ebf2;padding:5px;border-radius:17px;margin-bottom:18px;gap:4px}
+.lensTabs button{flex:1;justify-content:center;padding:10px 5px;color:#586179;font-weight:600;border-radius:13px;white-space:nowrap}
+.lensTabs button[aria-pressed=true]{color:var(--red);background:#fff;box-shadow:0 3px 10px #26356315}
+.lensBoard{min-width:0;border-radius:23px;color:white;padding:26px;background:radial-gradient(ellipse at 30% 0%,#273455,#111b31 65%);overflow:hidden}
+.lensIntro{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.lensBoard h2{color:white;font-size:22px;margin:0}.lensIntro span,.lensBoard p,.lensNote{color:#bdcce4;font-size:13px}
+.lensNote{text-align:center;margin-top:14px}.lensPlot svg{display:block;width:100%;height:auto;overflow:visible}
+.roundPlot{max-width:480px;margin:auto}.lensPlot g[data-hit]{cursor:pointer}
+.lensPlot g[data-hit]:hover,.lensPlot g.lit,.lensPlot g[data-hit]:focus{filter:drop-shadow(0 0 5px #97fff5)}
+.lensPlot g.lit>:first-child{stroke:white;stroke-width:1.6}
+.lensScroll{overflow-x:auto;padding:8px 0}.lensScroll svg{min-width:750px}
+.lensYear{margin-top:20px;color:#cbd7ef;font-size:13px}.lensYear b{color:#fff;font-size:19px}
+@media(max-width:700px){.lensTabs{gap:2px;padding:3px}.lensTabs button{font-size:11px;padding:9px 2px}.lensBoard{padding:15px}.lensIntro span,.lensBoard p,.lensNote,.lensYear{font-size:12px}#lensDetail .row{flex-wrap:wrap}}
+#lensJump{margin:16px auto 0;border-radius:18px;background:#ffffff14;color:#eff6ff;border:1px solid #ffffff29;padding:9px 16px;font-size:13px;line-height:1.5}
+#lensJump:hover{background:#ffffff26}#lensDetail{scroll-margin-top:18px}

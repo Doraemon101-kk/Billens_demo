@@ -4,7 +4,7 @@
 
 把京东和淘宝的订单，变成一本可以翻回去看的购物日历。
 
-**[下载 Windows 免安装版 · v1.1.6](https://github.com/Doraemon101-kk/Billens_demo/releases/download/v1.1.6/Billens-v1.1.6-Windows.zip)**　·　[查看更新](https://github.com/Doraemon101-kk/Billens_demo/releases)　·　[反馈问题](https://github.com/Doraemon101-kk/Billens_demo/issues)
+**[下载 Windows 免安装版 · v1.1.8](https://github.com/Doraemon101-kk/Billens_demo/releases/download/v1.1.8/Billens-v1.1.8-Windows.zip)**　·　[查看更新](https://github.com/Doraemon101-kk/Billens_demo/releases)　·　[反馈问题](https://github.com/Doraemon101-kk/Billens_demo/issues)
 
 Windows 10 / 11　·　无需注册　·　账单保存在本机
 
@@ -47,9 +47,9 @@ Windows 10 / 11　·　无需注册　·　账单保存在本机
 | 上个月的钱都花在哪儿了？ | **消费总览**里点月份、分类或店铺，进入明细后还能搜商品、订单号，导出筛选结果。 |
 | 这几年，我的购物习惯变了吗？ | **个人报告**里看下单高峰和历年最常买的分类，点「购物考古」随机翻出一笔旧订单。 |
 
-## 新版预览
+## 消费洞察
 
-下面两张图来自 **v1.1.8 开发版**，当前下载版 v1.1.6 暂未包含这两张图。截图使用模拟订单。
+打开「消费洞察」，从顶部切换购物生物钟、年度热力图、消费山脉和年度螺旋。想比较不同年份，选「全部年份」就能看见每年的消费峰值和购物轨迹。点图上的亮点或山峰，还能翻回当时的订单。以下截图使用模拟订单。
 
 ### 购物生物钟
 
@@ -65,7 +65,7 @@ Windows 10 / 11　·　无需注册　·　账单保存在本机
 
 ## 换上八条的四季
 
-打开侧栏的换肤入口，选择「八条的四季」，壁纸、平台图标和按钮就会一起换上。想恢复原来的样子，点「默认外观」即可。
+打开侧栏的换肤入口，选择「八条的四季」，壁纸、平台图标和按钮就会一起换上。点一下图表里的光点，八条会跟着选中的订单换表情。翻动购物月历，它还会帮你数包裹。点气泡旁的八条可以换一句。想恢复原来的样子，点「默认外观」即可。
 
 **八条皮肤原作：[呆猫八条](https://weibo.com/u/7950264034) · 同人二创适配，仅限个人非商用。** [查看皮肤说明与制作格式](皮肤/README.md)
 

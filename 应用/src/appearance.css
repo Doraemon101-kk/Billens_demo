@@ -80,3 +80,15 @@ aside .sync{padding-right:36px}
 .closet .import:hover{background:#424656}.closet .skinTabs{padding:5px;border-radius:14px}.closet .skinTabs button{flex:1;justify-content:center;border-radius:10px;padding:10px;gap:6px;min-width:fit-content}
 .closet.dragPack{outline:3px dashed var(--red);outline-offset:-7px}
 .skinPickHint{margin:12px 0 4px;color:#536172;font-size:14px}.closet .skinTabs{display:flex;flex-wrap:wrap;gap:10px;background:transparent;padding:0}.closet .skinTabs button{flex:1 1 155px;min-height:50px;border:1px solid #d8dfe8;border-radius:12px;padding:10px 16px;font-size:16px;font-weight:650;background:#fff;color:#20232e}.closet .skinTabs button[aria-pressed=true]{border-color:var(--red,#fa382b);color:var(--red,#fa382b);box-shadow:0 0 0 1px currentColor}.closet .skinTabs button:focus-visible{outline:2px solid #46546a;outline-offset:3px}
+.custom .lensTabs .decal{width:35px;height:35px;transition:transform .18s}
+.custom .lensTabs button:hover img,.custom .lensTabs button[aria-pressed=true] img{transform:rotate(-6deg) scale(1.12)}
+.custom .lensIntro h2{display:flex;align-items:center;gap:12px}
+.custom .lensIntro .buddy img{width:64px;height:62px;filter:drop-shadow(0 3px 5px #0003)}
+@media(max-width:1050px){.custom .lensTabs button{flex-direction:column;gap:3px;padding:6px 2px}.custom .lensTabs .decal{height:28px;width:28px}.custom .lensIntro .buddy img{width:48px;height:46px}}
+.companion{display:flex;align-items:center;gap:12px;max-width:100%;margin:8px auto 0;text-align:left}
+.companion img{width:62px;height:62px;object-fit:contain;animation:catPeek .42s ease-out}
+.companion span{position:relative;background:#fff4da;color:#463c37;border-radius:17px 17px 17px 4px;padding:10px 15px;font-size:14px;line-height:1.55;animation:catLine .25s ease-out}
+.companion:hover img{transform:rotate(-7deg)}.calSum .companion img{width:44px;height:44px}.calSum .companion span{font-size:12px;padding:6px 10px}
+@keyframes catPeek{0%{transform:translateY(9px) rotate(-13deg)}55%{transform:translateY(-6px) rotate(7deg)}100%{transform:none}}
+@keyframes catLine{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.companion img,.companion span{animation:none}}

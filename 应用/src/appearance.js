@@ -185,3 +185,34 @@ function openGuide(){
 document.addEventListener('keydown',e=>{
  if(e.key==='F1'&&books){e.preventDefault();openGuide()}
 })
+function decorateLens(){
+ if(!skin()||!look[4])return
+ section.querySelectorAll('.lensTabs button').forEach((button,i)=>button.insertAdjacentHTML('afterbegin',sticker(7+i)))
+ const title=section.querySelector('.lensIntro h2')
+ if(title)title.insertAdjacentHTML('afterbegin','<button class="buddy" title="切换表情" aria-label="切换表情" onclick="cycleSticker()">'+sticker(12+lens)+'</button>')
+}
+function companion(host,key,rows){
+ const lines=theme?.reactions?.[key]
+ if(!host||!skin()||!look[4]||!Array.isArray(lines)||!lines.length)return
+ let i=0
+ const b=document.createElement('button')
+ b.className='companion';b.title='点我换一句'
+ function speak(){
+  const [num,line]=String(lines[i++%lines.length]).split('|')
+  if(!line||!Number.isInteger(+num)||num<0||num>=theme.stickers.length)return
+  const msg=line.replaceAll('{n}',rows.length).replaceAll('{q}',qty(rows)).replaceAll('{day}',rows[0]?.date.slice(0,10)||'')
+  b.innerHTML='<img alt="" src="'+asset('icon',+num)+'"><span>'+esc(msg)+'</span>'
+ }
+ b.onclick=speak;speak()
+ host.querySelector('.companion')?.remove()
+ host.append(b)
+}
+function reactLens(label,rows){
+ if(!skin()||!look[4]||!theme.reactions)return
+ const h=+label.slice(0,2)
+ const key=lens===1?(h>=21||h<3?'night':h<9?'morning':'clock'):lens===3?'peak':lens===4?'spiral':['06-18','11-11','12-12'].includes(label.slice(5))?'sale':rows.length>1?'busy':'day'
+ const jump=$('#lensJump')
+ let host=$('.lensTalk')
+ if(!host){host=document.createElement('div');host.className='lensTalk';jump.before(host)}
+ companion(host,key,rows)
+}

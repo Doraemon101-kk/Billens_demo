@@ -7,11 +7,11 @@ function platformPicker(){
  return '<label class="picker"><select aria-label="切换平台" data-key="platform">'+['tb','jd'].map(k=>'<option value="'+k+'" '+(platform===k?'selected':'')+'>'+(k==='tb'?'淘宝':'京东')+'</option>').join('')+'</select>'+icon('ChevronDown',14)+'</label>'
 }
 function activate(k){
- const resume=page===5,prior=year
+ const resume=page===5||page===2,prior=year
  platform=k;data=books[k]
  document.title='花迹 · Billens — '+storeName()
  document.body.classList.toggle('tb',k==='tb')
- year=resume?prior:'';period='month';go(resume?5:0)
+ year=resume?prior:'';period='month';go(resume?page:0)
 }
 async function choose(k){
  activate(k)
@@ -149,7 +149,7 @@ function show(id){
  if(!dialog.open)dialog.showModal()
 }
 dialog.onclick=e=>{if(e.clientX<dialog.getBoundingClientRect().left)dialog.close()}
-function insights(a){
+function oldInsights(a){
  let all=listed()
  function block(title,key){return '<div class="card"><h2>'+title+'</h2>'+ranks(a,key)+'</div>'}
  section.innerHTML='<div class="grid"><div class="card span"><div class="row" style="flex-wrap:wrap">'+[['最高单笔',a.length?cash(Math.max(...a.map(o=>o.cents))):'—'],['消费店铺',unique(a.map(o=>o.shop)).length+' 家'],['下单天数',unique(a.map(o=>o.date.slice(0,10))).length+' 天'],[platform==='tb'?'交易关闭':'已取消',all.filter(o=>/关闭|取消/.test(o.status)).length+' 笔']].map(([k,v])=>'<div><div class="muted">'+k+'</div><div class="summary">'+v+'</div></div>').join('')+'</div><div>'+block('分类支出','cat') +[['收货城市','city'],['支付方式','pay']].filter(([,k])=>a.some(o=>o[k])).map(([label,k])=>'<div class="space">'+block(label,k)+'</div>').join('')+'<div class="space">'+block('活跃月份','dateKey')+'</div></div>'+block('店铺支出','shop')+'</div>'
@@ -386,4 +386,125 @@ function calendarDraw(){
  const ys=Array.from({length:end-start+1},(_,i)=>end-i)
  const picker=(label,values,v,step)=>'<select aria-label="'+label+'" onchange="calendarMove((+this.value-'+v+')*'+step+')">'+values.map(k=>'<option value="'+k+'" '+(k===v?'selected':'')+'>'+k+label+'</option>').join('')+'</select>'
  monthSheet.innerHTML='<div class="row"><h2>购物日历</h2><button aria-label="关闭日历" onclick="monthSheet.close()">'+icon('X',20)+'</button></div><div class="calTop"><button aria-label="上个月" onclick="calendarMove(-1)">‹</button>'+picker('年',ys,y,12)+picker('月',Array.from({length:12},(_,i)=>i+1),m,1)+'<button aria-label="下个月" onclick="calendarMove(1)">›</button></div><div class="calSum">'+monthRows.length+' 笔订单　有效实付 '+cash(sum(monthRows.filter(valid)))+'</div><div class="calGrid">'+Array.from('一二三四五六日',d=>'<strong>'+d+'</strong>').join('')+'<i></i>'.repeat(first)+grid+'</div><div class="calActions"><button onclick="calendarPick(this.value)" value="">全部年份</button><button onclick="calendarPick(this.value)" value="'+y+'">查看 '+y+' 全年</button><button class="dark btn" onclick="calendarPick(monthCursor)">查看整月</button></div>'
+ const paid=monthRows.filter(valid);companion(monthSheet.querySelector(".calSum"),paid.length?"month":"empty",paid)
+}
+let lens=0,lensRows=[],lensPage=0,lensPick=0
+const lensNames=['概览','购物生物钟','年度热力图','消费山脉','年度螺旋']
+function insights(a){
+ const tabs='<div class="lensTabs" role="group" aria-label="切换消费图表">'+lensNames.map((s,i)=>'<button aria-pressed="'+(i===lens)+'" onclick="lens='+i+';insights(live())">'+s+'</button>').join('')+'</div>'
+ if(!lens){oldInsights(a);section.insertAdjacentHTML('afterbegin',tabs);decorateLens();return}
+ if(!a.length){section.innerHTML=tabs+'<article class="card">当前范围没有有效订单</article>';decorateLens();return}
+ lensRows=[];lensPage=0
+ const day=o=>o.date.slice(0,10),hour=o=>+o.date.slice(11,13)
+ const yr=unique(a.map(o=>+o.date.slice(0,4))).sort((x,y)=>x-y)
+ const daily=new Map()
+ for(const o of a){let k=day(o);if(!daily.has(k))daily.set(k,[]);daily.get(k).push(o)}
+ const maxDay=Math.max(1,...Array.from(daily.values(),sum))
+ const tones=['#31466a','#356b97','#399bbc','#42d6c2','#c1f682','#ffd370','#ff867e']
+ const color=(v,m)=>tones[1+Math.round(5*Math.sqrt(Math.max(0,v)/m))]
+ const point=(r,t,c=240)=>[c+Math.sin(t)*r,c-Math.cos(t)*r]
+ const tau=2*Math.PI
+ const txt=(x,y,v,size=13,fill='#b7c6de',anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+fill+'">'+esc(v)+'</text>'
+ const circ=(x,y,r,fill,more='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+more+'/>'
+ const svg=(w,h,s)=>'<svg viewBox="0 0 '+w+' '+h+'" aria-label="'+lensNames[lens]+'">'+s+'</svg>'
+ function hit(label,rows,s){
+  if(!rows.length)return s
+  let i=lensRows.push({label,rows})-1
+  const title=esc(label+' · '+rows.length+' 单 · '+cash(sum(rows)))
+  return '<g data-hit="'+i+'" role="button" tabindex="0" aria-label="'+title+'"><title>'+title+'</title>'+s+'</g>'
+ }
+ const dates=y=>Array.from({length:(Date.UTC(y+1,0,1)-Date.UTC(y,0,1))/86400000},(_,i)=>new Date(Date.UTC(y,0,i+1)).toISOString().slice(0,10))
+ let graph='',legend='',summary='',focus=0
+ if(lens===1){
+  let bins=Array.from({length:24},()=>[])
+  for(let o of a)bins[hour(o)].push(o)
+  let peak=Math.max(...bins.map(b=>b.length)),money=Math.max(1,...bins.map(sum)),best=bins.findIndex(b=>b.length===peak)
+  let s=[84,125,165,202].map(r=>circ(240,240,r,'none','stroke="#34415d" stroke-dasharray="3 5"')).join('')
+  bins.forEach((b,i)=>{
+   const t=tau*i/24,r=84+118*b.length/peak,d=.108
+   const path='M'+point(84,t-d)+'L'+point(r,t-d)+'A'+r+' '+r+' 0 0 1 '+point(r,t+d)+'L'+point(84,t+d)+'A84 84 0 0 0 '+point(84,t-d)+'Z'
+   if(i===best)focus=lensRows.length
+   const xy=point(219,t)
+   s+=hit(datePad(i)+':00 – '+datePad(i)+':59',b,'<path d="'+path+'" fill="'+(b.length?color(sum(b),money):tones[0])+'"/>'+txt(xy[0],xy[1]+5,datePad(i),13,i===best?'#fff':'#b7c6de'))
+  })
+  graph=svg(480,480,s+txt(240,236,datePad(best)+':00',31,'#fff')+txt(240,264,'高峰 · '+peak+' 单',14,'#68ecda'))
+  legend='花瓣越长，订单越多。颜色从蓝到橙表示累计实付从低到高。'
+  summary='晚上 9 点至次日凌晨 3 点下了 '+a.filter(o=>hour(o)>=21||hour(o)<3).length+' 单。'
+ }else if(lens===2){
+  graph=yr.slice().reverse().map(y=>{
+   const offset=(new Date(Date.UTC(y,0,1)).getUTCDay()+6)%7
+   let s='',run=0,rest=0,best=0,gap=0,count=0
+   const list=dates(y),first=day(a.at(-1)),last=day(a[0])
+   for(let i=0;i<list.length;i++){
+    const k=list[i],b=daily.get(k)||[],x=39+Math.floor((i+offset)/7)*16,j=(i+offset)%7
+    if(k.endsWith('-01'))s+=txt(x,15,+k.slice(5,7)+'月',12,'#b7c6de','start')
+    if(b.length){count++;best=Math.max(best,++run);rest=0}
+    else{run=0;if(k>=first&&k<=last)gap=Math.max(gap,++rest)}
+    const special=['06-18','11-11','12-12'].includes(k.slice(5))
+    s+=hit(k,b,'<rect x="'+x+'" y="'+(27+j*16)+'" width="13" height="13" rx="3" fill="'+(b.length?color(sum(b),maxDay):'#26334b')+'" '+(special?'stroke="#fff"':'')+'/>')
+   }
+   for(let j of [0,2,4,6])s+=txt(14,38+j*16,'一二三四五六日'[j],11)
+   return '<div class="lensYear"><b>'+y+'</b>　购物 '+count+' 天　最长连买 '+best+' 天　最长空档 '+gap+' 天</div><div class="lensScroll">'+svg(912,147,s)+'</div>'
+  }).join('')
+  legend='每格一天，按有效实付着色。白框标出 6·18、双十一和双十二。'
+  summary='空档只统计首末笔订单之间、同一年内没有订单的连续天数。'
+ }else if(lens===3){
+  const months=yr.map(y=>Array.from({length:12},(_,m)=>a.filter(o=>o.dateKey===y+'-'+datePad(m+1))))
+  const max=Math.max(1,...months.flat().map(sum))
+  let s=''
+  months.forEach((bins,i)=>{
+   const base=128+115*i,c=['#61e5d0','#a49aff','#ff9380','#ffc666'][i%4]
+   const peak=Math.max(...bins.map(sum)),best=bins.findIndex(b=>b.length&&sum(b)===peak)
+   let path='M86 '+base,marks=''
+   bins.forEach((b,j)=>{
+    const x=86+65*j,y=base-88*sum(b)/max
+    path+=' L'+x+' '+y
+    if(j===best&&!i)focus=lensRows.length
+    marks+=hit(yr[i]+' 年 '+(j+1)+' 月',b,circ(x,y,j===best?6:3,b.length?c:'#46546f')+circ(x,y,14,'transparent')+(j===best?txt(x,y-13,cash(peak),13,'white'):''))
+   })
+   s+=txt(32,base,yr[i],15,c)+'<path d="'+path+' L801 '+base+' Z" fill="'+c+'" fill-opacity=".16" stroke="'+c+'" stroke-width="2"/>'+marks
+  })
+  for(let j=0;j<12;j++)s+=txt(86+j*65,115*yr.length+40,j+1+'月')
+  graph='<div class="lensScroll">'+svg(878,115*yr.length+60,s)+'</div>'
+  legend='横向是月份，峰高按各月实付统一缩放。每年最高点标出金额。'
+  summary=yr.length===1?'选「全部年份」可以叠放历年曲线。':'点山峰，查看当月最贵的一单。'
+ }else{
+  const first=yr[0],years=yr.at(-1)-first+1,step=172/years
+  let s='',dots=[],high=Math.max(1,...a.map(o=>o.cents))
+  for(let y=first;y<=yr.at(-1);y++){
+   let path='',c=['#64e5cd','#a69aff','#ff9a87','#ffcf70'][(y-first)%4]
+   for(let i=0;i<=366;i++){let t=i/366;path+=(i?' L':'M')+point(38+step*(y-first+t),tau*t)}
+   s+='<path d="'+path+'" stroke="'+c+'" stroke-opacity=".35" fill="none"/>'
+   if(!yr.includes(y))continue
+   for(const k of dates(y)){
+    const rows=daily.get(k);if(!rows)continue
+    const t=(Date.parse('2000'+k.slice(4))-Date.UTC(2000,0,1))/86400000/366
+    let nodes=''
+    rows.forEach((o,j)=>{
+     const u=t+(j/rows.length)/366,p=point(38+step*(y-first+u),tau*u)
+     nodes+=circ(...p,2+9*Math.sqrt(Math.max(0,o.cents)/high),c,'opacity=".82" stroke="#10182d" stroke-width=".6"')
+    })
+    dots.push(hit(k,rows,nodes))
+   }
+  }
+  for(let m=0;m<12;m++){let p=point(226,tau*(Date.UTC(2000,m,1)-Date.UTC(2000,0,1))/86400000/366);s+=txt(p[0],p[1]+4,m+1+'月',12)}
+  graph=svg(480,480,s+dots.join('')+txt(240,245,first,14,'#fff'))
+  legend='从内向外每圈一年，每笔订单一个点。金额越大，光点越大。点击查看当天订单。'
+  summary=yr.map(y=>'<span style="color:'+['#64e5cd','#a69aff','#ff9a87','#ffcf70'][(y-first)%4]+'">● '+y+'</span>').join('　')
+ }
+ section.innerHTML=tabs+'<article class="lensBoard"><div class="lensIntro"><h2>'+lensNames[lens]+'</h2><span>'+storeName()+' · '+(year||'全部年份')+' · '+a.length+' 单</span></div><p>'+legend+'</p><div class="lensPlot '+([1,4].includes(lens)?'roundPlot':'')+'">'+graph+'</div><div class="lensNote">'+summary+'</div><button id="lensJump" aria-live="polite" onclick="document.getElementById(&quot;lensDetail&quot;).scrollIntoView({block:&quot;start&quot;})"></button></article><article class="card space" id="lensDetail"></article>'
+ decorateLens()
+ const plot=$('.lensPlot')
+ const chooseNode=e=>{const g=e.target.closest('[data-hit]');if(g){lensPage=0;lensDetail(+g.dataset.hit)}}
+ plot.onclick=chooseNode
+ plot.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();chooseNode(e)}}
+ lensDetail(focus)
+}
+function lensDetail(i){
+ lensPick=i
+ const {label,rows}=lensRows[i],list=lens===3?[...rows].sort((a,b)=>b.cents-a.cents):rows
+ for(const g of section.querySelectorAll('[data-hit]'))g.classList.toggle('lit',+g.dataset.hit===i)
+ reactLens(label,rows)
+ $('#lensJump').textContent=label+' · '+rows.length+' 单 · '+cash(sum(rows))+'　查看订单 ↓'
+ $('#lensDetail').innerHTML='<div class="row"><h2>'+label+'</h2><b>'+rows.length+' 单 · '+cash(sum(rows))+'</b></div>'+table(list.slice(lensPage,lensPage+10))+'<div class="row">'+(lensPage?'<button class="btn" onclick="lensPage-=10;lensDetail(lensPick)">上一页</button>':'')+(list.length>lensPage+10?'<button class="btn" onclick="lensPage+=10;lensDetail(lensPick)">下一页</button>':'')+'</div>'
 }

@@ -18,8 +18,8 @@ using System.Reflection;
 [assembly:AssemblyTitle("花迹 · Billens")]
 [assembly:AssemblyCompany("Doraemon101-kk")]
 [assembly:AssemblyProduct("花迹 · Billens")]
-[assembly:AssemblyVersion("1.1.6.0")]
-[assembly:AssemblyFileVersion("1.1.6.0")]
+[assembly:AssemblyVersion("1.1.8.0")]
+[assembly:AssemblyFileVersion("1.1.8.0")]
 class Ledger {
  static string root=AppDomain.CurrentDomain.BaseDirectory, dir=Path.Combine(root,"数据");
  static JavaScriptSerializer json=new JavaScriptSerializer{MaxJsonLength=int.MaxValue};
@@ -108,7 +108,7 @@ class Ledger {
  }
  static string page,host;
  public class Wall {public string file{get;set;} public string label{get;set;} public string color{get;set;}}
- public class Theme {public int? helpIcon{get;set;} public string credit{get;set;} public string source{get;set;} public string usage{get;set;} public int version{get;set;} public string name{get;set;} public Wall[] walls{get;set;} public string[] stickers{get;set;} public Dictionary<string,string> logos{get;set;}}
+ public class Theme {public Dictionary<string,string[]> reactions{get;set;} public int? helpIcon{get;set;} public string credit{get;set;} public string source{get;set;} public string usage{get;set;} public int version{get;set;} public string name{get;set;} public Wall[] walls{get;set;} public string[] stickers{get;set;} public Dictionary<string,string> logos{get;set;}}
  static string themeDir=Path.Combine(root,"外观");
  static string SkinFolder(){
   var app=new DirectoryInfo(root);
