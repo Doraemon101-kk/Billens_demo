@@ -7,17 +7,18 @@ function platformPicker(){
  return '<label class="picker"><select aria-label="切换平台" data-key="platform">'+['tb','jd'].map(k=>'<option value="'+k+'" '+(platform===k?'selected':'')+'>'+(k==='tb'?'淘宝':'京东')+'</option>').join('')+'</select>'+icon('ChevronDown',14)+'</label>'
 }
 function activate(k){
+ const resume=page===5,prior=year
  platform=k;data=books[k]
  document.title='花迹 · Billens — '+storeName()
  document.body.classList.toggle('tb',k==='tb')
- year='';period='month';go(0)
+ year=resume?prior:'';period='month';go(resume?5:0)
 }
 async function choose(k){
  activate(k)
  try{if((await api('select/'+k,'POST')).saved)return}catch{}
  note('平台已切换，未能保存偏好')
 }
-const pages=['消费总览','订单明细','消费洞察','账单管理'],navIcons=['LayoutDashboard','ReceiptText','ChartNoAxesCombined','FolderOpen']
+const pages=['消费总览','订单明细','消费洞察','账单管理','购物足迹','个人报告'],navIcons=['LayoutDashboard','ReceiptText','ChartNoAxesCombined','FolderOpen','ShoppingBag','BookOpen']
 const kinds=[
  ['图书学习','BookOpen','#fa4736',/民族国家|哲人石|大学物理|图书|书店|词典|字典|辞典|试卷|卷|考研|高中|数学|高考|字帖|圆锥曲线|编码：|拓荒者|中流崩坏|人间词话|词传|汉字|月刊|教育|读书|正版|包邮】桃花/],
  ['餐饮食品','Utensils','#ff9f42',/鸡胸肉|百醇|百奇|粉面菜蛋|炒饭|米粉|杨枝甘露|饺子|牛肉粉|鸡排|鸡爪|红提|奥利奥|好丽友|咖啡|酸奶|零食|饼干|牛奶|水果|茶饮|巧克力|面包|火锅|饮料/],
@@ -54,14 +55,16 @@ function render(){
  let years=unique(data.orders.map(o=>o.date.slice(0,4)))
  if(!years.includes(year))year=''
  const all=listed(),a=all.filter(valid),bad=data.sources.filter(f=>f.error)
- $('aside').innerHTML='<div class="logo"><div class="mark">'+icon('ShoppingBag',25)+'</div><div>花迹<small>BILLENS</small></div></div><div class="group">我的账本</div>'+pages.map((n,i)=>(i===3?'<div class="group">数据</div>':'')+'<button class="nav '+(page===i?'active':'')+'" title="'+n+'" onclick="go('+i+')">'+icon(navIcons[i],20)+'<span>'+n+'</span></button>').join('')+'<button class="sync" onclick="go(3)"><i class="dot" '+(bad.length?'style="background:orange"':'')+'></i><div>'+(bad.length?'部分文件异常':'本地账单')+'<small>'+data.sources.length+' 份账单 · '+data.orders.length+' 笔订单</small></div></button>'
+ $('aside').innerHTML='<div class="logo"><div class="mark">'+icon('ShoppingBag',25)+'</div><div>花迹<small>BILLENS</small></div></div><div class="group">我的账本</div>'+[0,1,2,5,4,3].map(i=>(i===3?'<div class="group">数据</div>':'')+'<button class="nav '+(page===i?'active':'')+'" title="'+pages[i]+'" onclick="go('+i+')">'+icon(navIcons[i],20)+'<span>'+pages[i]+'</span></button>').join('')+'<button class="sync" onclick="go(3)"><i class="dot" '+(bad.length?'style="background:orange"':'')+'></i><div>'+(bad.length?'部分文件异常':'本地账单')+'<small>'+data.sources.length+' 份账单 · '+data.orders.length+' 笔订单</small></div></button>'
  decorate()
- $('header').innerHTML='<div><h1>'+pages[page]+'</h1><div class="subtitle">'+(page===3?'账单分析 / 数据':all.length?all.at(-1).date.slice(0,10).replaceAll('-','.')+' &nbsp;—&nbsp; '+all[0].date.slice(0,10).replaceAll('-','.'): '暂无订单')+'</div></div><div class="flex">'+platformPicker()+(page!==3?select('year',years,'全部年份',year,true)+'<button class="btn dark" onclick="download()">'+icon('Download',16)+'<span>导出明细</span></button>':'<button class="btn dark" onclick="folder()">'+icon('FolderOpen')+'打开目录</button>')+'</div>'
+ $('header').innerHTML='<div><h1>'+pages[page]+'</h1><div class="subtitle">'+(page===3?'账单分析 / 数据':all.length?all.at(-1).date.slice(0,10).replaceAll('-','.')+' &nbsp;—&nbsp; '+all[0].date.slice(0,10).replaceAll('-','.'): '暂无订单')+'</div></div><div class="flex">'+platformPicker()+(page!==3?dateButton()+'<button class="btn dark" onclick="download()">'+icon('Download',16)+'<span>导出明细</span></button>':'<button class="btn dark" onclick="folder()">'+icon('FolderOpen')+'打开目录</button>')+'</div>'
  $('header').insertAdjacentHTML('beforeend',creditLine())
  $('#warn').textContent=bad.map(f=>f.name+' '+f.error).join(' · ')
  if(page===3){files();section.insertAdjacentHTML('beforeend','<button class="btn space" onclick="aboutApp()">关于花迹　v'+esc(books.version)+icon('ChevronRight',14)+'</button>');return}
  if(!all.length){section.innerHTML='<div class="card empty">还没有订单，放入 '+platform+'_年份.xlsx 后重新打开应用。<button class="btn space" style="margin-inline:auto" onclick="folder()">打开数据目录</button></div>';return}
  if(page===1)return details()
+ if(page===5)return story(a)
+ if(page===4)return footprints(a)
  if(page===2)return insights(a)
  section.innerHTML='<div class="grid"><article class="hero">'+(platform==='tb'?$('#art').innerHTML.replace('>JD<','>淘<').replace('109 171','117 171').replace('fill="#fa3926"','fill="#ff6500"'):$('#art').innerHTML)+'<div><button onclick="masked=!masked;render()">累计实付（元）'+icon(masked?'EyeOff':'Eye',17)+'</button><div class="money"><span>¥</span>'+num(sum(a))+'</div></div><div class="metrics">'+[['有效订单',a.length+' 笔'],['商品件数',qty(a)+' 件'],['平均每单',a.length?cash(sum(a)/a.length):'—']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div></article>'+category(a)+'<article class="card"><div class="row"><h2>消费趋势</h2><div class="seg">'+(year?['month','day']:['month','year']).map(v=>'<button class="'+(period===v?'chosen':'')+'" onclick="period=\''+v+'\';render()">'+({month:'按月',year:'按年',day:'按日'})[v]+'</button>').join('')+'</div></div><div class="chart"></div></article><article class="card"><div class="row"><h2>店铺排行</h2><button class="link" onclick="go(2)">全部'+icon('ChevronRight',15)+'</button></div>'+ranks(a,'shop',5)+'</article><article class="card span"><div class="row"><h2>最近订单</h2><button class="link" onclick="go(1)">查看全部'+icon('ChevronRight',15)+'</button></div>'+table(all.slice(0,5))+'</article></div>'
  heroDecor();plot()
@@ -120,16 +123,16 @@ function table(a){
   return '<button class="order" data-id="'+esc(o.id)+'"><div class="flex"><span class="avatar" style="color:'+color+';background:'+color+'16">'+icon(ic,19)+'</span><div><div class="clip">'+esc(o.items[0].title)+'</div><small class="clip">'+esc(o.shop)+' · '+qty([o])+' 件</small></div></div><span>'+o.date.slice(0,10)+'</span><span>'+o.cat+'</span><span class="pill '+(!valid(o)?'cancel':['已完成','交易成功'].includes(o.status)?'':'pending')+'">'+esc(o.status)+'</span><b>'+cash(o.cents)+'</b>'+icon('ChevronRight',15)+'</button>'
  }).join('')+'</div>'
 }
-function filtered(){
- let f=filters,top=group(live(),o=>o.cat).slice(0,4).map(g=>g.name)
- let a=listed().filter(o=>(!f.live||valid(o))&&(!f.rest||!top.includes(o.cat))&&(!f.date||o.date.startsWith(f.date))&&['cat','status','shop','city','pay','dateKey'].every(k=>!f[k]||(o[k]||'未记录')===f[k])&&(!f.query||o.search.includes(f.query.toLowerCase().trim())))
+function filtered(f=filters,source=listed()){
+ let top=f.rest?group(source.filter(valid),o=>o.cat).slice(0,4).map(g=>g.name):[]
+ let a=source.filter(o=>(!f.live||valid(o))&&(!f.rest||!top.includes(o.cat))&&(!f.date||o.date.startsWith(f.date))&&['cat','status','shop','city','pay','dateKey'].every(k=>!f[k]||(o[k]||'未记录')===f[k])&&(!f.query||o.search.includes(f.query.toLowerCase().trim())))
  if(f.sort)a.sort((a,b)=>f.sort==='金额从高到低'?b.cents-a.cents:a.cents-b.cents)
  return a
 }
 function details(){
  let all=listed()
  const pick=(key,label)=>select(key,unique(all.map(o=>o[key]||'未记录')),label,filters[key])
- section.innerHTML='<div class="card"><div class="row"><h2>订单列表</h2><button class="link" onclick="go(1)">清空筛选</button></div><div class="controls"><input placeholder="搜索商品、店铺、订单号" value="'+esc(filters.query)+'" oninput="filters.query=this.value;offset=0;results()">'+pick('status','全部状态')+pick('cat','全部分类')+(all.some(o=>o.city)?pick('city','全部城市'):'')+pick('dateKey','全部月份')+select('sort',['金额从高到低','金额从低到高'],'最新优先',filters.sort)+'</div><div class="controls">'+['shop','date','pay','rest','live'].filter(k=>filters[k]).map(k=>'<button class="btn" onclick="delete filters.'+k+';offset=0;details()">'+esc(k==='live'?'有效订单':filters[k])+icon('X',13)+'</button>').join('')+'</div><div id="results"></div></div>'
+ section.innerHTML='<div class="card"><div class="row"><h2>订单列表</h2><button class="link" onclick="go(1)">清空筛选</button></div><div class="controls"><input placeholder="搜索商品、店铺、订单号" value="'+esc(filters.query)+'" oninput="filters.query=this.value;offset=0;results()">'+pick('status','全部状态')+pick('cat','全部分类')+(all.some(o=>o.city)?pick('city','全部城市'):'')+dateButton(true)+select('sort',['金额从高到低','金额从低到高'],'最新优先',filters.sort)+'</div><div class="controls">'+['shop','pay','rest','live'].filter(k=>filters[k]).map(k=>'<button class="btn" onclick="delete filters.'+k+';offset=0;details()">'+esc(k==='live'?'有效订单':filters[k])+icon('X',13)+'</button>').join('')+'</div><div id="results"></div></div>'
  results()
 }
 function results(){
@@ -155,7 +158,7 @@ function files(){
  section.innerHTML='<div class="card"><div class="row"><h2>本地账单</h2><span class="pill">已合并 '+data.duplicates+' 笔重复订单</span></div>'+[...data.sources].sort((a,b)=>b.name.localeCompare(a.name)).map(f=>'<div class="row file"><div class="flex"><span class="avatar" style="color:#13a57a;background:#e6f8f2">'+icon('FileSpreadsheet',21)+'</span><div>'+esc(f.name)+'<small>'+f.time+'</small></div></div><div>'+f.count+' 笔</div></div>').join('')+'<p class="space notice">'+storeName()+'订单表按 '+platform+'_2026.xlsx 的格式放入数据目录。新增或覆盖后，重新打开花迹即可读取。</p></div><div class="card space"><h2>统计口径</h2><p class="space notice">同一订单只计一次，跨文件重复时采用最近修改的文件。按下单日期归属年份。<br>实付含待收货订单，排除取消、关闭、待付款和已识别的全额退款。部分退款以表内实付为准。<br>分类按首件商品和店铺名称估算，整单计入一个分类。趋势只展示有订单的时段。</p></div>'
 }
 function download(){
- let a=page===1?filtered():page===2?live():listed()
+ let a=page===1?filtered():[2,4,5].includes(page)?live():listed()
  if(!a.length)return note('没有可导出的订单')
  let csv=[['订单号','订单时间','状态','店铺','商品','件数','分类','城市','支付方式','实付金额','计入金额'],...a.map(o=>['\t'+o.id,o.date,o.status,o.shop,o.items.map(i=>i.title+' ×'+i.qty).join(' / '),qty([o]),o.cat,o.city,o.pay,(o.cents/100).toFixed(2),valid(o)?(o.cents/100).toFixed(2):'0.00'])].map(r=>r.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
  let aTag=document.createElement('a');aTag.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));aTag.download=storeName()+'订单_'+(year||'全部')+'.csv';aTag.click();setTimeout(()=>URL.revokeObjectURL(aTag.href),3000)
@@ -195,3 +198,192 @@ async function loadOrders(){
 }
 loadOrders()
 setInterval(()=>api('ping').catch(()=>{}),120000)
+
+let footMode=0,footList=[],footIndex=0,footSort=0
+function footprintGroups(a,shops){
+ const map=new Map()
+ for(const o of a){
+  const seen=new Set()
+  for(const i of o.items){
+   const sku=String(i.sku||'').trim()
+   const key=shops?o.shop||'未标注店铺':JSON.stringify([sku&&!/^(0+|-|无)$/.test(sku)?'sku:'+sku:'title:'+i.title.trim(),i.variant||''])
+   if(!map.has(key))map.set(key,{name:shops?key:i.title,variant:shops?'':i.variant,orders:[],prices:[],units:0,sku:shops?'':sku})
+   const g=map.get(key)
+   g.units+=i.qty
+   if(seen.has(key))continue
+   seen.add(key);g.orders.push(o)
+   if(!shops&&o.items.length===1&&i.qty>0&&o.cents>0)g.prices.push({date:o.date.slice(0,10),value:Math.round(o.cents/i.qty),id:o.id})
+  }
+ }
+ return [...map.values()].map(g=>{
+  g.count=g.orders.length;g.amount=sum(g.orders)
+  g.first=g.orders.at(-1).date.slice(0,10);g.latest=g.orders[0].date.slice(0,10)
+  g.gap=g.count>1?Math.round((Date.parse(g.latest)-Date.parse(g.first))/86400000/(g.count-1)):0
+  g.low=Math.min(...g.prices.map(p=>p.value));g.delta=(g.prices[0]?.value||0)-g.low
+  return g
+ })
+}
+function footprints(a){
+ const items=footprintGroups(a,false),shops=footprintGroups(a,true)
+ const sets=[items.filter(x=>x.count>1),items.filter(x=>x.prices.length>1),shops,items]
+ const labels=['复购商品','历史买价','常去店铺','全部商品']
+ const modes=[['购买次数','最近购买','购买件数'],['最近购买','距最低价','可比次数'],['光顾次数','累计实付','最近光顾'],['最近购买','购买件数','购买次数']]
+ section.innerHTML='<div class="card"><div class="traceTabs">'+labels.map((l,i)=>'<button class="'+(i===footMode?'picked':'')+'" onclick="footMode='+i+';footSort=0;render()">'+l+'<b>'+sets[i].length+'</b></button>').join('')+'</div><div class="traceTools"><input id="traceQ" placeholder="搜索商品、店铺或商品编号"><select id="traceSort">'+modes[footMode].map((l,i)=>'<option value="'+i+'" '+(i===footSort?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div id="traceBody"></div></div>'
+ function update(){
+  let q=$('#traceQ').value.trim().toLowerCase()
+  const sort=[['count','latest','units'],['latest','delta','prices'],['count','amount','latest'],['latest','units','count']][footMode][footSort]
+  const score=g=>sort==='latest'?Date.parse(g.latest):sort==='prices'?g.prices.length:g[sort]
+  footList=sets[footMode].filter(g=>!q||[g.name,g.sku,g.variant,...g.orders.map(o=>o.shop)].join(' ').toLowerCase().includes(q)).sort((x,y)=>score(y)-score(x)||y.latest.localeCompare(x.latest))
+  footIndex=0;drawFoot()
+ }
+ $('#traceQ').oninput=update;$('#traceSort').onchange=e=>{footSort=+e.target.value;update()};update()
+}
+function drawFoot(){
+ const store=footMode===2,price=footMode===1
+ const cards=footList.slice(footIndex,footIndex+30).map((g,i)=>{
+ const left=price?'最近 '+cash(g.prices[0].value)+' · 最低 '+cash(g.low):store?g.count+' 单 · '+g.units+' 件':g.count+' 单 · '+g.units+' 件'+(g.gap?' · 平均间隔 '+g.gap+' 天':'')
+ const right=price?(masked?'••••':g.delta?'高出 '+cash(g.delta):'最近价最低'):store?cash(g.amount):g.latest
+ return '<button class="traceItem" onclick="footDetail('+(i+footIndex)+')"><div><b>'+esc(g.name)+'</b><small>'+esc(g.variant||'')+' '+left+'</small></div><strong>'+right+' ›</strong></button>'
+ }).join('')
+ $('#traceBody').innerHTML='<p class="muted">'+footList.length+' 项 · '+(price?'按单一商品订单实付除以件数，含订单费用':store?'按账单店铺名汇总，点击查看买过的商品':'按商品编号和规格归组，缺编号时按完整标题和规格')+'</p>'+(cards||'<p>暂无匹配记录，试试切换年份或查看全部商品。</p>')+'<div class="traceTools">'+(footIndex?'<button class="btn" onclick="footIndex-=30;drawFoot();scrollTo(0,0)">上一页</button>':'')+(footIndex+30<footList.length?'<button class="btn" onclick="footIndex+=30;drawFoot();scrollTo(0,0)">下一页</button>':'')+'</div>'
+}
+function footDetail(i){
+ const g=footList[i],store=footMode===2,prices=new Map(g.prices.map(p=>[p.id,p.value]))
+ delete dialog.dataset.id
+ dialog.innerHTML='<div class="row"><h2>购买记录</h2><button onclick="dialog.close()">关闭</button></div><h3>'+esc(g.name)+'</h3><p>'+esc(g.variant||'')+' '+(g.sku?'编号 '+esc(g.sku):'')+'</p><p class="muted">'+g.first+' 至 '+g.latest+' · '+g.count+' 单 · '+g.units+' 件</p>'+(store?'<h3>累计 '+cash(g.amount)+' · 平均每单 '+cash(Math.round(g.amount/g.count))+'</h3>':g.prices.length?'<h3>最近单件 '+cash(g.prices[0].value)+' · 最低 '+cash(g.low)+'</h3>':'')+g.orders.map(o=>'<button class="traceItem" data-id="'+esc(o.id)+'"><div><b>'+esc(store?o.items.map(j=>j.title+' ×'+j.qty).join('、'):o.shop)+'</b><small>'+o.date.slice(0,10)+'</small></div><strong>'+(prices.has(o.id)?cash(prices.get(o.id))+'/件':store?'整单 '+cash(o.cents):'查看订单')+' ›</strong></button>').join('')
+ dialog.showModal()
+}
+let memoryOrder='',storyCard
+function story(a){
+ storyCard=null
+ if(!a.length){section.innerHTML='<div class="card">这段时间还没有有效订单，换个年份看看。</div>';return}
+ const day=o=>o.date.slice(0,10),hour=o=>Number(o.date.slice(11,13))
+ const rank=(r,key)=>group(r,key).sort((u,v)=>v.rows.length-u.rows.length||v.rows[0].date.localeCompare(u.rows[0].date))
+ const days=rank(a,day),busy=days[0],first=a.at(-1),big=a.reduce((x,y)=>x.cents>=y.cents?x:y)
+ const cats=rank(a,o=>o.cat),fav=cats[0],items=footprintGroups(a,false),repeat=items.filter(g=>g.count>1).sort((x,y)=>y.count-x.count)
+ const pct=(x,n=a.length)=>Math.round(100*x/n)+'%'
+ const counts=Array(8).fill(0)
+ for(const o of a)counts[Math.floor(hour(o)/3)]++
+ const peak=Math.max(...counts),idx=counts.indexOf(peak),span=i=>String(i*3).padStart(2,'0')+'–'+String(i*3+3).padStart(2,'0')+' 时'
+ const time=span(idx),week='日一二三四五六',weekday=rank(a,o=>week[new Date(day(o)+'T12:00:00').getDay()])[0]
+ const title=year?year+' 年':day(first).slice(0,4)===day(a[0]).slice(0,4)?day(first).slice(0,4)+' 年':day(first).slice(0,4)+' — '+day(a[0]).slice(0,4)+' 年'
+ let nickname='逛逛再说',reason='在 '+days.length+' 天里，你挑了 '+items.length+' 种商品。'
+ const night=counts[0]+counts[7],again=repeat.reduce((n,g)=>n+g.count-1,0)
+ if(a.length<5){nickname='初来乍到';reason='先记下这 '+a.length+' 笔订单，看看故事从哪里开始。'}
+ else if(night/a.length>=.4){nickname='夜间营业';reason='晚上九点到凌晨三点，你下了 '+night+' 单，占全部订单的 '+pct(night)+'。'}
+ else if(repeat.length&&again>=items.length*.4){nickname='还是老样子';reason='有 '+repeat.length+' 种商品，你买过不止一次。最常买的那款出现了 '+repeat[0].count+' 次。'}
+ else if(fav.rows.length/a.length>=.35){nickname=({'图书学习':'书桌扩建中','餐饮食品':'零食柜常满','生活日用':'生活补给站'})[fav.name]||'偏爱有迹可循';reason=fav.name+' 占了 '+pct(fav.rows.length)+' 的订单，共 '+fav.rows.length+' 单。'}
+ else if(cats.length>=5){nickname='什么都想逛逛';reason='这段时间逛了 '+cats.length+' 个分类，最常买的是'+fav.name+'。'}
+ const card=(h,body,wide='')=>'<article class="card tale '+wide+'"><h2>'+h+'</h2>'+body+'</article>'
+ const ticket=(o,label,detail=o.items[0].title)=>'<button class="taleOrder" data-id="'+esc(o.id)+'"><span>'+esc(label)+'<b>'+esc(detail)+'</b></span><em>'+day(o)+' ›</em></button>'
+ const chart=counts.map((n,i)=>'<div><b>'+n+'</b><i style="height:'+Math.max(2,Math.round(72*n/peak))+'px;background:'+(n===peak?'var(--red)':'#d9dfed')+'"></i>'+String(i*3).padStart(2,'0')+'</div>').join('')
+ const timeline=group(data.orders.filter(valid),o=>o.date.slice(0,4)).sort((x,y)=>x.name.localeCompare(y.name)).map(t=>({...t,top:rank(t.rows,o=>o.cat)[0]}))
+ const changes=timeline.map((t,i)=>{
+ let top=t.top,share=pct(top.rows.length,t.rows.length)
+ return '<button class="taleYear" onclick="year=this.dataset.y;go(5)" data-y="'+t.name+'"><b>'+t.name+'</b><span>'+esc(top.name)+' · '+top.rows.length+' / '+t.rows.length+' 单<i><u style="width:'+share+'"></u></i></span><b>'+share+' ›</b></button>'
+ }).join('')
+ let shiftText=''
+ for(let i=timeline.length-1;i>0;i--){
+ const x=timeline[i-1],y=timeline[i]
+ if(x.top.name!==y.top.name){shiftText=x.name+' 年买得最多的是'+x.top.name+'，到了 '+y.name+' 年，排第一的是'+y.top.name+'。';break}
+ }
+ const long=[...repeat].sort((x,y)=>(Date.parse(y.latest)-Date.parse(y.first))-(Date.parse(x.latest)-Date.parse(x.first)))[0]
+ const returnText=long?Math.round((Date.parse(long.latest)-Date.parse(long.first))/86400000):0
+ const memory=repeat.length?ticket(repeat[0].orders[0],'回购最多 · '+repeat[0].count+' 单',repeat[0].name)+(returnText&&long!==repeat[0]?ticket(long.orders[0],'第一次和最近一次相隔 '+returnText+' 天',long.name):'<p>第一次买在 '+long.first+'，最近一次在 '+long.latest+'。</p>'):'<p>这段时间，每种商品都只在一笔订单里出现过。</p>'
+ const busyText=busy.rows.length>1?busy.name+'，一天 '+busy.rows.length+' 单':'每个购物日都只下一单'
+ storyCard=[storeName()+'  /  '+title,nickname,reason,a.length+' 单',days.length+' 个购物日',fav.name+'  ·  '+fav.rows.length+' 单',time+'  ·  '+peak+' 单',repeat.length+' 种商品买过多次']
+ section.innerHTML='<div class="tales"><article class="taleCover taleWide"><div>'+storeName()+'　/　'+title+'　购物手记</div><h2>'+nickname+'</h2><p>'+esc(reason)+'</p><div class="taleStats"><b>'+a.length+' 单</b><b>'+days.length+' 个购物日</b><b>'+cash(sum(a))+'</b></div><button onclick="saveStory()">预览分享图 ↗</button></article>'+
+ card('几点最爱逛？','<p>'+time+' 下了 '+peak+' 单。按星期看，周'+weekday.name+' 最多，共 '+weekday.rows.length+' 单。</p><div class="taleChart">'+chart+'</div>')+
+ card('再买一回',memory)+
+ card('值得翻出来的几单',ticket(first,'这段时间的第一单'+(first===big?' · 最高单笔 '+cash(big.cents):''))+(first!==big?ticket(big,'最高单笔 · '+cash(big.cents)):'')+(busy.rows.length>1?'<p>'+busyText+'</p>'+busy.rows.slice(0,3).map(o=>ticket(o,o.date.slice(11,16))).join(''):'<p>'+busyText+'</p>'))+
+ card('购物考古','<div id="memoryBox"></div>'+(a.length>1?'<button class="btn" onclick="anotherOrder()">再翻一单 ↻</button>':''))+
+ (timeline.length>1?card('历年最常买的分类','<p>'+esc(shiftText||'每个有记录的年份，排第一的都是'+timeline[0].top.name+'。')+'</p>'+changes,'taleWide'):'')+'</div>'
+ anotherOrder()
+}
+function anotherOrder(){
+ const a=live(),pool=a.length>1?a.filter(o=>o.id!==memoryOrder):a
+ const o=pool[Math.floor(Math.random()*pool.length)]||a[0]
+ memoryOrder=o.id
+ $('#memoryBox').innerHTML='<button class="taleMemory" data-id="'+esc(o.id)+'"><span>'+o.date.slice(0,10)+'　'+o.date.slice(11,16)+'</span><b>'+esc(o.items.map(i=>i.title).join('、'))+'</b><span>'+esc(o.shop)+'　'+cash(o.cents)+' ›</span></button>'
+}
+function saveStory(){
+ if(!storyCard)return
+ const c=document.createElement('canvas');c.width=1080;c.height=1440
+ const ctx=c.getContext('2d'),accent=platform==='tb'?'#c7480a':'#c62e39'
+ const text=(s,y,size,color='#23243a')=>{ctx.fillStyle=color;ctx.font='bold '+size+'px "Microsoft YaHei", sans-serif';ctx.fillText(s,84,y,912)}
+ ctx.fillStyle='#fff7ec';ctx.fillRect(0,0,1080,1440);ctx.fillStyle=accent;ctx.fillRect(0,0,1080,580)
+ text(storyCard[0],120,40,'white');text(storyCard[1],290,102,'white')
+ Array.from(storyCard[2]).join('').match(/.{1,22}/gu).forEach((s,i)=>text(s,400+58*i,38,'white'))
+ text(storyCard[3]+'   /   '+storyCard[4],720,60)
+ ;['最常买','下单高峰','老朋友'].forEach((l,i)=>{text(l,830+156*i,31,accent);text(storyCard[5+i],897+156*i,46)})
+ text('花迹   /   BILLENS                                     购物手记',1360,33,accent)
+ const img=new Image()
+ img.src=c.toDataURL()
+ img.alt='购物手记分享图'
+ img.style.cssText='display:block;width:100%;max-height:65vh;object-fit:contain;margin:16px auto'
+ delete dialog.dataset.id
+ dialog.innerHTML='<div class="row"><h2>分享预览</h2><button onclick="dialog.close()">关闭</button></div><p class="muted">已隐藏金额、商品名和订单信息。也可以右键或长按图片保存。</p>'
+ const link=document.createElement('a')
+ link.download='花迹-'+storeName()+'-'+(year||'历年')+'.png'
+ link.className='btn';link.textContent='保存图片';link.href=img.src
+ dialog.append(img,link);dialog.showModal()
+}
+const monthSheet=document.createElement('dialog')
+monthSheet.id='monthSheet'
+monthSheet.setAttribute('aria-label','购物日历')
+document.body.append(monthSheet)
+monthSheet.onclick=e=>{if(e.target===monthSheet){const r=monthSheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)monthSheet.close()}}
+const datePad=n=>String(n).padStart(2,'0')
+const selectedDay=()=>page===1?(filters.date||filters.dateKey||''):''
+function dateButton(inner=false){
+ const label=selectedDay()||(inner?'全部月份':year?year+' 年':'全部年份')
+ return '<button class="btn dateTrigger" aria-haspopup="dialog" onclick="calendarOpen()">'+icon('CalendarDays',16)+esc(label)+icon('ChevronDown',13)+'</button>'
+}
+let monthCursor=''
+function calendarOpen(){
+ const now=new Date()
+ const current=now.getFullYear()+'-'+datePad(now.getMonth()+1)
+ let active=selectedDay()
+ monthCursor=active.length>=7?active.slice(0,7):(active||year||'')===''?data.orders[0]?.dateKey||current:listed().find(o=>o.date.startsWith(active||year))?.dateKey||(active||year)+'-01'
+ calendarDraw()
+ monthSheet.showModal()
+}
+function calendarMove(step){
+ const [y,m]=monthCursor.split('-').map(Number),next=new Date(y,m-1+step,1)
+ monthCursor=next.getFullYear()+'-'+datePad(next.getMonth()+1)
+ calendarDraw()
+}
+function calendarPick(key){
+ monthSheet.close()
+ if(key.length<=4){
+  year=key;period='month'
+  if(page!==1)return go(page)
+  delete filters.date;delete filters.dateKey;offset=0;render();window.scrollTo(0,0);return
+ }
+ const f=page===1?{...filters}:{}
+ delete f.date;delete f.dateKey
+ if(year&&year!==key.slice(0,4))year=key.slice(0,4)
+ f[key.length===7?'dateKey':'date']=key
+ page=1;offset=0;filters=f;render();window.scrollTo(0,0)
+}
+function calendarDraw(){
+ const [y,m]=monthCursor.split('-').map(Number)
+ const first=(new Date(y,m-1,1).getDay()+6)%7,count=new Date(y,m,0).getDate()
+ const f=page===1?{...filters}:{}
+ delete f.date;delete f.dateKey
+ const source=year?data.orders.filter(o=>o.date.startsWith(String(y))):data.orders
+ const monthRows=filtered(f,source).filter(o=>o.date.startsWith(monthCursor))
+ const byDay=Array.from({length:count},()=>[])
+ for(const o of monthRows)byDay[+o.date.slice(8,10)-1].push(o)
+ const years=data.orders.map(o=>+o.date.slice(0,4)),now=new Date()
+ const start=Math.min(now.getFullYear(),y,years.at(-1)||y),end=Math.max(now.getFullYear(),y,years[0]||y)
+ const today=now.getFullYear()+'-'+datePad(now.getMonth()+1)+'-'+datePad(now.getDate())
+ const grid=byDay.map((orders,i)=>{
+ const key=monthCursor+'-'+datePad(i+1),amount=sum(orders.filter(valid))
+ const label=key+'，'+orders.length+' 笔订单'+(orders.length?'，有效实付 '+cash(amount):'')
+ return '<button data-day="'+key+'" title="'+label+'" aria-label="'+label+'" aria-pressed="'+(selectedDay()===key)+'" class="calDay '+(key===today?'isNow ':'')+(orders.length?'hasBuy':'')+'" onclick="calendarPick(this.dataset.day)"><b>'+(i+1)+'</b>'+(orders.length?'<small>'+orders.length+' 单</small><span>'+cash(amount)+'</span>':'')+'</button>'
+ }).join('')
+ const ys=Array.from({length:end-start+1},(_,i)=>end-i)
+ const picker=(label,values,v,step)=>'<select aria-label="'+label+'" onchange="calendarMove((+this.value-'+v+')*'+step+')">'+values.map(k=>'<option value="'+k+'" '+(k===v?'selected':'')+'>'+k+label+'</option>').join('')+'</select>'
+ monthSheet.innerHTML='<div class="row"><h2>购物日历</h2><button aria-label="关闭日历" onclick="monthSheet.close()">'+icon('X',20)+'</button></div><div class="calTop"><button aria-label="上个月" onclick="calendarMove(-1)">‹</button>'+picker('年',ys,y,12)+picker('月',Array.from({length:12},(_,i)=>i+1),m,1)+'<button aria-label="下个月" onclick="calendarMove(1)">›</button></div><div class="calSum">'+monthRows.length+' 笔订单　有效实付 '+cash(sum(monthRows.filter(valid)))+'</div><div class="calGrid">'+Array.from('一二三四五六日',d=>'<strong>'+d+'</strong>').join('')+'<i></i>'.repeat(first)+grid+'</div><div class="calActions"><button onclick="calendarPick(this.value)" value="">全部年份</button><button onclick="calendarPick(this.value)" value="'+y+'">查看 '+y+' 全年</button><button class="dark btn" onclick="calendarPick(monthCursor)">查看整月</button></div>'
+}

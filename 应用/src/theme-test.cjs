@@ -19,7 +19,7 @@ async function launch(){
  return p
 }
 ;(async()=>{
- browser=await chromium.launch({channel:'msedge',headless:true,args:['--no-first-run','--disable-gpu']})
+ browser=await chromium.launch({channel:process.env.BILLENS_BROWSER||'msedge',headless:true,args:['--no-first-run','--disable-gpu']})
  let p=await launch()
  await p.waitForSelector('#guide[open]')
  assert.equal(await p.locator('.custom').count(),0)
@@ -41,7 +41,7 @@ async function launch(){
  await p.setViewportSize({width:1380,height:920})
  await p.click('.versionBtn')
  assert.ok((await p.locator('dialog[open]').innerText()).includes('Doraemon101-kk'))
- assert.ok((await p.locator('dialog[open]').innerText()).includes('1.1.2'))
+ assert.ok((await p.locator('dialog[open]').innerText()).includes('1.1.6'))
  await p.keyboard.press('Escape')
  await p.close();child.kill()
  p=await launch()

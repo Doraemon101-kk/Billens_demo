@@ -2,7 +2,17 @@
 
 把京东、淘宝的订单表变成一份看得懂的购物账本。可以按月份、商品分类或店铺看花了多少。账单在你自己的电脑上读取，不需要登录花迹。
 
-## 三步开始（Windows 10 / 11）
+## 1.1.6 新功能
+
+- **购物日历**　点顶部日期，翻月查看每天的订单数和有效实付。点一天查明细，也可选整月或全年。
+- **个人报告**　看看最常下单的时段、回购最多的商品和历年偏好，随机翻一笔旧订单。分享图隐藏金额、商品名和订单信息。
+- **购物足迹**　按复购次数、购买日期或店铺消费排序。同款优先按商品编号和规格识别。历史买价仅比较单一商品订单，按整单实付除以件数计算，包含订单费用。
+
+## Windows 免安装版
+
+[下载 Billens 1.1.6 免安装版](https://github.com/Doraemon101-kk/Billens_demo/releases/download/v1.1.6/Billens-v1.1.6-Windows.zip)，全部解压后双击「一键启动.cmd」。已有用户请先关闭旧版，将原来的「数据」和「外观」文件夹复制到新版「应用」目录，保留旧版备份。
+
+## 源码版三步开始（Windows 10 / 11）
 
 1. **[下载花迹 ZIP](https://github.com/Doraemon101-kk/Billens_demo/archive/refs/heads/main.zip)**，右键选「全部解压」。可以解压到桌面；不要直接在压缩包里运行。
 2. 打开解压后的文件夹，双击 **一键启动.cmd**。第一次会多等一会儿，界面打开后就能用，不用敲命令。
@@ -20,7 +30,7 @@
 
 如果双击提示缺少 .NET Framework 编译器，说明这台电脑不能直接构建源码版。可到 [问题反馈](https://github.com/Doraemon101-kk/Billens_demo/issues) 留言，别附上真实账单或带个人信息的截图。
 
-作者：[Doraemon101-kk](https://github.com/Doraemon101-kk) · 版本 v1.1.2。源码版不附带预编译 EXE；Windows 自带的编译器用于首次运行。无需另外安装 Python 或 Node.js。
+作者：[Doraemon101-kk](https://github.com/Doraemon101-kk) · 版本 v1.1.6。源码版不附带预编译 EXE；Windows 自带的编译器用于首次运行。无需另外安装 Python 或 Node.js。
 
 ## 支持的账单来源
 
@@ -50,5 +60,5 @@
 主程序采用 C#、.NET Framework 与原生 HTML、CSS、JavaScript。界面图标来自 [Lucide](https://lucide.dev/)，许可文本见 `应用/src/lucide-license.txt`。
 
 - 可选数据测试使用 Python 3.9+ 标准库，先在 Windows 上构建程序，再执行 `python 应用/src/check.py`。测试会在临时目录构造合成订单，不需要真实账单。
-- 可选皮肤界面测试需要 Node.js、Playwright、本机 Edge 和一个兼容的皮肤 ZIP，在 `应用` 目录执行 `node src/theme-test.cjs <皮肤包路径>`。
+- 可选皮肤界面测试需要 Node.js、Playwright、本机 Edge（或设置 BILLENS_BROWSER=chrome 使用 Chrome）和一个兼容的皮肤 ZIP，在 `应用` 目录执行 `node src/theme-test.cjs <皮肤包路径>`。
 - `requirements.txt` 记录依赖情况。

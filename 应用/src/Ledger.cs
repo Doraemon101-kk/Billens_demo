@@ -18,8 +18,8 @@ using System.Reflection;
 [assembly:AssemblyTitle("花迹 · Billens")]
 [assembly:AssemblyCompany("Doraemon101-kk")]
 [assembly:AssemblyProduct("花迹 · Billens")]
-[assembly:AssemblyVersion("1.1.2.0")]
-[assembly:AssemblyFileVersion("1.1.2.0")]
+[assembly:AssemblyVersion("1.1.6.0")]
+[assembly:AssemblyFileVersion("1.1.6.0")]
 class Ledger {
  static string root=AppDomain.CurrentDomain.BaseDirectory, dir=Path.Combine(root,"数据");
  static JavaScriptSerializer json=new JavaScriptSerializer{MaxJsonLength=int.MaxValue};
