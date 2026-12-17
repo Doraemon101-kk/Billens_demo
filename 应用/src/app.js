@@ -7,7 +7,7 @@ function platformPicker(){
  return '<label class="picker"><select aria-label="切换平台" data-key="platform">'+['tb','jd'].map(k=>'<option value="'+k+'" '+(platform===k?'selected':'')+'>'+(k==='tb'?'淘宝':'京东')+'</option>').join('')+'</select>'+icon('ChevronDown',14)+'</label>'
 }
 function activate(k){
- const resume=page===5||page===2,prior=year
+ const resume=page===6||page===5||page===2,prior=year
  platform=k;data=books[k]
  document.title='花迹 · Billens — '+storeName()
  document.body.classList.toggle('tb',k==='tb')
@@ -18,7 +18,7 @@ async function choose(k){
  try{if((await api('select/'+k,'POST')).saved)return}catch{}
  note('平台已切换，未能保存偏好')
 }
-const pages=['消费总览','订单明细','消费洞察','账单管理','购物足迹','个人报告'],navIcons=['LayoutDashboard','ReceiptText','ChartNoAxesCombined','FolderOpen','ShoppingBag','BookOpen']
+const pages=['消费总览','订单明细','消费洞察','账单管理','购物足迹','个人报告','花迹树','我的收藏馆'],navIcons=['LayoutDashboard','ReceiptText','ChartNoAxesCombined','FolderOpen','ShoppingBag','BookOpen','House','Museum']
 const kinds=[
  ['图书学习','BookOpen','#fa4736',/民族国家|哲人石|大学物理|图书|书店|词典|字典|辞典|试卷|卷|考研|高中|数学|高考|字帖|圆锥曲线|编码：|拓荒者|中流崩坏|人间词话|词传|汉字|月刊|教育|读书|正版|包邮】桃花/],
  ['餐饮食品','Utensils','#ff9f42',/鸡胸肉|百醇|百奇|粉面菜蛋|炒饭|米粉|杨枝甘露|饺子|牛肉粉|鸡排|鸡爪|红提|奥利奥|好丽友|咖啡|酸奶|零食|饼干|牛奶|水果|茶饮|巧克力|面包|火锅|饮料/],
@@ -55,12 +55,15 @@ function render(){
  let years=unique(data.orders.map(o=>o.date.slice(0,4)))
  if(!years.includes(year))year=''
  const all=listed(),a=all.filter(valid),bad=data.sources.filter(f=>f.error)
- $('aside').innerHTML='<div class="logo"><div class="mark">'+icon('ShoppingBag',25)+'</div><div>花迹<small>BILLENS</small></div></div><div class="group">我的账本</div>'+[0,1,2,5,4,3].map(i=>(i===3?'<div class="group">数据</div>':'')+'<button class="nav '+(page===i?'active':'')+'" title="'+pages[i]+'" onclick="go('+i+')">'+icon(navIcons[i],20)+'<span>'+pages[i]+'</span></button>').join('')+'<button class="sync" onclick="go(3)"><i class="dot" '+(bad.length?'style="background:orange"':'')+'></i><div>'+(bad.length?'部分文件异常':'本地账单')+'<small>'+data.sources.length+' 份账单 · '+data.orders.length+' 笔订单</small></div></button>'
+ $('aside').innerHTML='<div class="logo"><div class="mark">'+icon('ShoppingBag',25)+'</div><div>花迹<small>BILLENS</small></div></div><div class="group">我的账本</div>'+[0,1,2,5,4,7,...(treeMod.active?[6]:[]),3].map(i=>(i===3?'<div class="group">数据</div>':'')+'<button class="nav '+(page===i?'active':'')+'" title="'+pages[i]+'" onclick="go('+i+')">'+icon(navIcons[i],20)+'<span>'+pages[i]+'</span></button>').join('')+'<button class="sync" onclick="go(3)"><i class="dot" '+(bad.length?'style="background:orange"':'')+'></i><div>'+(bad.length?'部分文件异常':'本地账单')+'<small>'+data.sources.length+' 份账单 · '+data.orders.length+' 笔订单</small></div></button>'
+ $('aside').classList.toggle('hasMod',!!treeMod.active)
  decorate()
- $('header').innerHTML='<div><h1>'+pages[page]+'</h1><div class="subtitle">'+(page===3?'账单分析 / 数据':all.length?all.at(-1).date.slice(0,10).replaceAll('-','.')+' &nbsp;—&nbsp; '+all[0].date.slice(0,10).replaceAll('-','.'): '暂无订单')+'</div></div><div class="flex">'+platformPicker()+(page!==3?dateButton()+'<button class="btn dark" onclick="download()">'+icon('Download',16)+'<span>导出明细</span></button>':'<button class="btn dark" onclick="folder()">'+icon('FolderOpen')+'打开目录</button>')+'</div>'
+ $('header').innerHTML='<div><h1>'+pages[page]+'</h1><div class="subtitle">'+(page===7?'我的展墙 · 京东与淘宝共用':page===3?'账单分析 / 数据':all.length?all.at(-1).date.slice(0,10).replaceAll('-','.')+' &nbsp;—&nbsp; '+all[0].date.slice(0,10).replaceAll('-','.'): '暂无订单')+'</div></div><div class="flex">'+(page===7?galleryNav():platformPicker()+(page!==3?dateButton()+'<button class="btn dark" onclick="download()">'+icon('Download',16)+'<span>导出明细</span></button>':'<button class="btn dark" onclick="folder()">'+icon('FolderOpen')+'打开目录</button>'))+'</div>'
  $('header').insertAdjacentHTML('beforeend',creditLine())
  $('#warn').textContent=bad.map(f=>f.name+' '+f.error).join(' · ')
- if(page===3){files();section.insertAdjacentHTML('beforeend','<button class="btn space" onclick="aboutApp()">关于花迹　v'+esc(books.version)+icon('ChevronRight',14)+'</button>');return}
+ if(page===7)return gallery()
+ if(page===6){mountTree();return}
+ if(page===3){files();section.insertAdjacentHTML('beforeend',treeSettings());section.insertAdjacentHTML('beforeend','<button class="btn space" onclick="aboutApp()">关于花迹　v'+esc(books.version)+icon('ChevronRight',14)+'</button>');return}
  if(!all.length){section.innerHTML='<div class="card empty">还没有订单，放入 '+platform+'_年份.xlsx 后重新打开应用。<button class="btn space" style="margin-inline:auto" onclick="folder()">打开数据目录</button></div>';return}
  if(page===1)return details()
  if(page===5)return story(a)
@@ -144,8 +147,9 @@ function turn(d){offset+=size*d;results();window.scrollTo(0,0)}
 function show(id){
  let o=data.orders.find(o=>o.id===id)
  if(!o)return dialog.close()
+ const when=BillensSeason.resolve(o)
  dialog.dataset.id=id
- dialog.innerHTML='<div class="row"><h2>订单详情</h2><button onclick="dialog.close()">'+icon('X',23)+'</button></div><div class="summary space">'+cash(o.cents)+'</div><div class="muted">'+esc(o.status)+' · '+(valid(o)?'计入实付':'未计入实付')+'</div>'+[['下单时间',o.date],['订单号',o.id],['店铺',o.shop],['支付方式',o.pay],['收货城市',o.city],['消费分类',o.cat],['来源',o.source]].filter(([,v])=>v).map(([k,v])=>'<div class="row details"><span class="muted" style="flex:none">'+k+'</span><span>'+esc(v||'—')+'</span></div>').join('')+'<h3>商品清单 · '+qty([o])+' 件</h3>'+o.items.map(i=>'<div class="item">'+esc(i.title)+'<small>'+esc([i.sku,i.variant,masked?'':i.price].filter(Boolean).join(' · '))+'　× '+i.qty+'</small></div>').join('')
+ dialog.innerHTML='<div class="row"><h2>订单详情</h2><button onclick="dialog.close()">'+icon('X',23)+'</button></div><div class="summary space">'+cash(o.cents)+'</div><div class="muted">'+esc(o.status)+' · '+(valid(o)?'计入实付':'未计入实付')+'</div>'+[['下单时间',o.date],['订单号',o.id],['店铺',o.shop],['支付方式',o.pay],['收货城市',o.city],['下单季节',when.season?when.hemisphere+' · '+when.season:''],['消费分类',o.cat],['来源',o.source]].filter(([,v])=>v).map(([k,v])=>'<div class="row details"><span class="muted" style="flex:none">'+k+'</span><span>'+esc(v||'—')+'</span></div>').join('')+'<h3>商品清单 · '+qty([o])+' 件</h3>'+o.items.map(i=>'<div class="item">'+esc(i.title)+'<small>'+esc([i.sku,i.variant,masked?'':i.price].filter(Boolean).join(' · '))+'　× '+i.qty+'</small></div>').join('')
  if(!dialog.open)dialog.showModal()
 }
 dialog.onclick=e=>{if(e.clientX<dialog.getBoundingClientRect().left)dialog.close()}
@@ -186,6 +190,7 @@ async function folder(){try{await api('folder','POST')}catch{note('请打开应�
 async function loadOrders(){
  try{
   books=await api('data')
+  treeMod=await api('tree').catch(()=>({}))
   receiveTheme(await api('theme'))
   if(skin()&&look[7])randomLook()
   for(const d of [books.tb,books.jd]){
@@ -196,6 +201,56 @@ async function loadOrders(){
   if(!books.hideGuide)openGuide()
  }catch(e){console.error(e);section.textContent='读取失败，请重新打开花迹 · Billens'}
 }
+let treeMod={},treeView=null,treeSaving=Promise.resolve()
+function treeSettings(){
+ return '<article class="card space"><div class="row"><h2>设置 · 可选模块</h2><button role="switch" aria-checked="'+!!treeMod.active+'" class="btn '+(treeMod.active?'dark':'')+'" onclick="toggleTree()">'+(treeMod.active?'关闭花迹树':'开启花迹树')+'</button></div></article>'
+}
+async function toggleTree(){
+ try{
+  treeMod=await api(treeMod.active?'tree/off':'tree/on','POST')
+  if(!treeMod.installed){alert('必须先安装一棵树。请将树模块放到应用的 src/tree 目录。');render();return}
+  go(treeMod.active?6:3)
+ }catch{note('未能保存模块设置')}
+}
+async function mountTree(){
+ const panel=document.createElement('iframe')
+ panel.title='花迹树';panel.className='treeFrame';panel.setAttribute('sandbox','allow-scripts')
+ section.replaceChildren(panel)
+ try{
+  const mod=await api('tree/load')
+  if(!panel.isConnected)return
+  if(!mod.html){treeMod={};go(3);note('请先安装一棵树');return}
+  panel.dataset.first=mod.first?'1':'0'
+  treeView=treeView||mod.view||'5/a'
+  panel.treeArt={visitDay:mod.visitDay,encounters:mod.encounters,session:mod.session,pack:skin()?theme.name:null,art:mod.art}
+  panel.srcdoc=mod.html
+ }catch{if(panel.isConnected)section.textContent='树模块读取失败，请检查安装。'}
+}
+window.addEventListener('message',e=>{
+ const frame=$('.treeFrame')
+ if(!frame||e.source!==frame.contentWindow)return
+ if(e.data==='tree:ready'){
+  frame.treeRefs=live()
+  const orders=frame.treeRefs.map(o=>[o.date.slice(0,10),o.city,masked?0:o.cents,masked?'':o.items[0]?.title])
+  const history=data.orders.filter(valid).map(o=>[o.date.slice(0,7),masked?0:o.cents,o.cat])
+  frame.contentWindow.postMessage({type:'tree:data',history,platform:storeName(),...frame.treeArt,orders,masked,first:frame.dataset.first==='1',percent:Number(treeView.split('/')[0]),wind:treeView.split('/')[1]},'*')
+ }else if(e.data?.type==='tree:meet'&&typeof e.data.keys==='string'&&/^(cat|bear|scene)\d{1,4}(,(cat|bear|scene)\d{1,4})?$/.test(e.data.keys)){
+  api('tree/meet/'+e.data.keys,'POST').then(v=>{if(!Array.isArray(v))note('相遇记录未保存')}).catch(()=>note('相遇记录未保存'))
+ }else if(e.data?.type==='tree:view'&&typeof e.data.value==='string'&&/^(0|1|3|5|10)\/[01a]$/.test(e.data.value)){
+  const value=treeView=e.data.value
+  treeSaving=treeSaving.then(()=>api('tree/view/'+value,'POST')).then(r=>{
+   if(!r.saved)throw Error()
+  }).catch(()=>note('未能保存树的显示设置'))
+ }else if(e.data?.type==='tree:order'&&Number.isInteger(e.data.ref)){
+  const o=frame.treeRefs?.[e.data.ref]
+  if(o)show(o.id)
+ }else if(e.data==='tree:intro'){
+  frame.classList.add('playingIntro')
+  if(frame.dataset.first==='1'){frame.dataset.first='0';api('tree/seen','POST').catch(()=>note('未能保存首次播放记录'))}
+  clearTimeout(frame.introTimer)
+  frame.introTimer=setTimeout(()=>frame.classList.remove('playingIntro'),12000)
+ }else if(e.data==='tree:done'){clearTimeout(frame.introTimer);frame.classList.remove('playingIntro')}
+})
 loadOrders()
 setInterval(()=>api('ping').catch(()=>{}),120000)
 
@@ -507,4 +562,120 @@ function lensDetail(i){
  reactLens(label,rows)
  $('#lensJump').textContent=label+' · '+rows.length+' 单 · '+cash(sum(rows))+'　查看订单 ↓'
  $('#lensDetail').innerHTML='<div class="row"><h2>'+label+'</h2><b>'+rows.length+' 单 · '+cash(sum(rows))+'</b></div>'+table(list.slice(lensPage,lensPage+10))+'<div class="row">'+(lensPage?'<button class="btn" onclick="lensPage-=10;lensDetail(lensPick)">上一页</button>':'')+(list.length>lensPage+10?'<button class="btn" onclick="lensPage+=10;lensDetail(lensPick)">下一页</button>':'')+'</div>'
+}
+
+icons.Museum='<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-4 4 3 5-6 4 4"/>'
+let galleryPage=0
+const frameNumber=n=>String(n).padStart(2,'0')
+function galleryNav(){
+ return '<div class="gNav"><button aria-label="上一面墙" onclick="galleryPage--;render()" '+(!galleryPage?'disabled':'')+'>‹</button><select aria-label="选择展墙" onchange="galleryPage=+this.value;render()">'+Array.from({length:10},(_,i)=>'<option value="'+i+'" '+(galleryPage===i?'selected':'')+'>展墙 '+frameNumber(i+1)+'</option>').join('')+'</select><button aria-label="下一面墙" onclick="galleryPage++;render()" '+(galleryPage===9?'disabled':'')+'>›</button></div>'
+}
+function gallery(){
+ const start=galleryPage*6
+ section.innerHTML='<div class="museum"><div class="gHeading"><div><small>BILLENS　 /　 PRIVATE COLLECTION</small><h2>值得留下的瞬间</h2></div><span>点击相框或拖入照片</span></div><div class="gWall"></div></div>'
+ const wall=$('.gWall')
+ for(let n=start+1;n<=start+6;n++){
+  const slot=document.createElement('button')
+  slot.className='gSlot';slot.dataset.slot=n;slot.disabled=true
+  slot.innerHTML='<span class="gFrame"><span class="gMount">…</span></span>'
+  wall.append(slot)
+  api('gallery/'+n).then(item=>{
+   if(!slot.isConnected)return
+   if(item.error)throw Error()
+   const title=item.title||'未命名藏品'
+   slot.innerHTML='<span class="gFrame"><span class="gMount">'+(item.photo?'<img alt="">':'<span class="gPlus">＋</span><small>放入照片</small>')+'</span></span><span class="gTag"><em>'+frameNumber(n)+'</em><span>'+esc(item.photo?title:'空相框')+'</span></span>'
+   if(item.photo){
+    const img=slot.querySelector('img');img.src=item.photo;img.style.objectFit=item.fit?'contain':'cover'
+   }
+   slot.disabled=false
+   slot.onclick=()=>editFrame(n,item)
+   slot.ondragover=e=>{e.preventDefault();slot.classList.add('over')}
+   slot.ondragleave=()=>slot.classList.remove('over')
+   slot.ondrop=e=>{e.preventDefault();slot.classList.remove('over');if(e.dataTransfer.files[0])editFrame(n,item,e.dataTransfer.files[0])}
+  }).catch(()=>{slot.textContent='读取失败 · 重新加载';slot.disabled=false;slot.onclick=gallery})
+ }
+}
+async function galleryPhoto(file){
+ if(!['image/png','image/jpeg','image/webp','image/avif','image/bmp'].includes(file.type))throw Error()
+ const image=await createImageBitmap(file)
+ try{
+  const scale=Math.min(1,1600/Math.max(image.width,image.height)),canvas=document.createElement('canvas')
+  canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale))
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fffaf2';ctx.fillRect(0,0,canvas.width,canvas.height)
+  ctx.drawImage(image,0,0,canvas.width,canvas.height)
+  return canvas.toDataURL('image/jpeg',.88)
+ }finally{image.close()}
+}
+function editFrame(n,item,file){
+ dialog.removeAttribute('data-id')
+ dialog.innerHTML='<div class="row"><h2>相框 '+frameNumber(n)+'</h2><button onclick="dialog.close()" aria-label="关闭">'+icon('X',22)+'</button></div><form class="gForm"><button type="button" id="gPick"><img hidden alt="照片预览"><span>选择照片</span></button><input type="file" hidden accept="image/jpeg,image/png,image/webp,image/avif,image/bmp"><label class="gFit"><input type="checkbox"> 显示完整照片</label><label>藏品名称<input id="gTitle" maxlength="48" placeholder="给这件收藏取个名字"></label><label>我的故事<textarea id="gMemo" maxlength="160" placeholder="为什么想留下它？"></textarea></label><label>关联订单 · 可选<input id="gSearch" type="search" placeholder="搜索商品、店铺或订单号"></label><div id="gResults"></div><div id="gLink"></div><output role="status"></output><div class="row"><button type="button" class="btn" id="gClear">清空相框</button><button class="btn dark" id="gSave">保存到这里</button></div></form>'
+ const form=$('.gForm'),preview=form.querySelector('img'),input=form.querySelector('[type=file]'),fit=form.querySelector('[type=checkbox]'),out=form.querySelector('output'),save=$('#gSave'),clear=$('#gClear')
+ const title=$('#gTitle'),memo=$('#gMemo'),search=$('#gSearch'),results=$('#gResults'),linked=$('#gLink')
+ let photo=item.photo,link=item.link||'',version=0
+ title.value=item.title||'';memo.value=item.memo||'';fit.checked=!!item.fit
+ clear.disabled=!item.photo
+ function display(){
+  preview.hidden=!photo
+  if(photo)preview.src=photo
+  preview.style.objectFit=fit.checked?'contain':'cover'
+  form.querySelector('#gPick span').textContent=photo?'更换照片':'＋ 选择照片'
+ }
+ async function choose(f){
+  const current=++version
+  save.disabled=true;out.textContent='正在整理照片…'
+  try{
+   const src=await galleryPhoto(f)
+   if(current!==version)return
+   photo=src;display();out.textContent=''
+   if(!title.value)title.value=f.name.replace(/\.[^.]+$/,'').slice(0,48)
+  }catch{if(current===version)out.textContent='照片无法读取，请选择 JPG、PNG 或 WebP 图片。'}
+  finally{if(current===version)save.disabled=false}
+ }
+ $('#gPick').onclick=()=>input.click()
+ input.onchange=()=>{if(input.files[0])choose(input.files[0]);input.value=''}
+ fit.onchange=display
+ function showLink(){
+  linked.replaceChildren()
+  if(!link)return
+  const k=link.slice(0,2),o=books[k]?.orders.find(o=>String(o.id)===link.slice(3))
+  const b=document.createElement('button');b.type='button'
+  b.textContent=(k==='jd'?'京东':'淘宝')+' · '+(o?o.date.slice(0,10)+' '+o.items[0]?.title:'暂未找到该订单')+'　×'
+  b.onclick=()=>{link='';showLink()};linked.append(b)
+ }
+ search.oninput=()=>{
+  results.replaceChildren()
+  const q=search.value.trim().toLowerCase()
+  if(!q)return
+  for(const k of ['jd','tb']){
+   for(const o of books[k].orders.filter(o=>o.search.includes(q)).slice(0,5)){
+    const b=document.createElement('button');b.type='button'
+    b.textContent=(k==='jd'?'京东':'淘宝')+' · '+o.date.slice(0,10)+' '+o.items[0]?.title
+    b.onclick=()=>{link=k+':'+o.id;search.value='';results.replaceChildren();showLink()}
+    results.append(b)
+   }
+  }
+  if(!results.childElementCount)results.textContent='没有找到相关订单'
+ }
+ async function commit(remove){
+  if(save.disabled)return
+  if(!remove&&!photo){out.textContent='请先选择一张照片';return}
+  save.disabled=clear.disabled=true
+  try{
+   const body=remove?'clear':await new Promise((resolve,reject)=>{
+    const reader=new FileReader()
+    reader.onload=()=>resolve(reader.result.split(',')[1])
+    reader.onerror=reject
+    reader.readAsDataURL(new Blob([JSON.stringify({photo,title:title.value.trim(),memo:memo.value.trim(),link,fit:fit.checked})]))
+   })
+   const r=await fetch('gallery/'+n,{method:'POST',headers:{'X-Ledger':'1'},body})
+   if(!(await r.json()).saved)throw Error()
+   if(form.isConnected)dialog.close()
+   if(page===7)gallery()
+   note(remove?'相框已清空':'已保存到相框 '+frameNumber(n))
+  }catch{out.textContent='保存失败，原有收藏未更改。';save.disabled=false;clear.disabled=!item.photo}
+ }
+ form.onsubmit=e=>{e.preventDefault();commit(false)}
+ clear.onclick=()=>{if(confirm('清空这个相框的照片和记录？原始照片会保留。'))commit(true)}
+ display();showLink();dialog.showModal();dialog.scrollTop=0
+ if(file)choose(file)
 }

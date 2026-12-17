@@ -41,7 +41,7 @@ async function launch(){
  await p.setViewportSize({width:1380,height:920})
  await p.click('.versionBtn')
  assert.ok((await p.locator('dialog[open]').innerText()).includes('Doraemon101-kk'))
- assert.ok((await p.locator('dialog[open]').innerText()).includes('1.1.8'))
+ assert.ok((await p.locator('dialog[open]').innerText()).includes('1.2.0'))
  await p.keyboard.press('Escape')
  await p.close();child.kill()
  p=await launch()

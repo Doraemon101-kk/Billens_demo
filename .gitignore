@@ -47,3 +47,13 @@ node_modules/
 !/docs/
 /docs/*
 !/docs/billens-demo-batiao.png
+
+!/应用/src/tree/
+/应用/src/tree/*
+!/应用/src/tree/tree.mod.html
+!/应用/src/tree/visitors.json
+!/应用/src/season/
+/应用/src/season/*
+!/应用/src/season/cities.json
+!/应用/src/season/season.js
+!/应用/src/season/season.test.js

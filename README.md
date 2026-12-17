@@ -4,7 +4,7 @@
 
 把京东和淘宝的订单，变成一本可以翻回去看的购物日历。
 
-**[下载 Windows 免安装版 · v1.1.8](https://github.com/Doraemon101-kk/Billens_demo/releases/download/v1.1.8/Billens-v1.1.8-Windows.zip)**　·　[查看更新](https://github.com/Doraemon101-kk/Billens_demo/releases)　·　[反馈问题](https://github.com/Doraemon101-kk/Billens_demo/issues)
+**[下载 Windows 免安装版 · v1.2.0](https://github.com/Doraemon101-kk/Billens_demo/releases/download/v1.2.0/Billens-v1.2.0-Windows.zip)**　·　[查看更新](https://github.com/Doraemon101-kk/Billens_demo/releases)　·　[反馈问题](https://github.com/Doraemon101-kk/Billens_demo/issues)
 
 Windows 10 / 11　·　无需注册　·　账单保存在本机
 
@@ -37,6 +37,14 @@ Windows 10 / 11　·　无需注册　·　账单保存在本机
 勾选「以后不再提醒」后，随时按 <kbd>F1</kbd> 就能再看一次。
 
 </details>
+
+## 我的收藏馆与花迹树
+
+在「我的收藏馆」点一个空相框，放进你给第一台相机、旅行纪念品或心爱的小物拍的照片。下次打开花迹，照片还在你选的位置。
+
+在侧边栏打开「花迹树」，拖动竖条看树枝生长或回退，放大看看枝叶背后的订单。换上「八条的四季」，还可能遇到八条和淑熊。可以在设置里关闭这棵树。
+
+新版也修复了收礼订单缺少金额时的导入问题。花迹会跳过缺少金额的记录，继续读取其余订单。
 
 ## 从一笔订单看起
 
@@ -80,6 +88,8 @@ Windows 10 / 11　·　无需注册　·　账单保存在本机
 一张订单包含多件商品时，整单实付只计一次。统计排除取消、关闭、待付款和状态显示已退款等订单。分类根据商品信息估算。历史买价优先按商品编号和规格匹配，只比较单一商品且数量、实付都大于零的订单。每件价格用整单实付除以件数，包含订单费用。
 
 **换电脑或升级时要带走什么？**
+
+收藏馆照片保存在 `%LOCALAPPDATA%\Billens\Gallery`。同一台电脑用同一 Windows 账户升级时会沿用原来的相框位置。换电脑时请把这个目录一起复制到对应位置。
 
 先关闭花迹，备份旧版「应用」目录里的「数据」和「外观」文件夹，再复制到新版「应用」目录。自定义皮肤另存放在与「应用」并列的「皮肤」文件夹里。
 

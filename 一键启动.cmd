@@ -20,7 +20,7 @@ if not exist "%CSC%" (
     goto failed
 )
 echo Preparing Billens for Windows...
-"%CSC%" /codepage:65001 /nologo /target:winexe /out:Billens.exe /win32icon:src\jd.ico /optimize+ /reference:System.Web.Extensions.dll /reference:System.IO.Compression.dll /reference:System.Xml.Linq.dll /resource:src\index.html,index.html /resource:src\app.js,app.js /resource:src\style.css,style.css /resource:src\icons.js,icons.js /resource:src\art.svg,art.svg /reference:System.Drawing.dll /resource:src\appearance.js,appearance.js /resource:src\appearance.css,appearance.css src\Ledger.cs
+"%CSC%" /codepage:65001 /nologo /target:winexe /out:Billens.exe /win32icon:src\jd.ico /optimize+ /reference:System.Web.Extensions.dll /reference:System.IO.Compression.dll /reference:System.Xml.Linq.dll /resource:src\index.html,index.html /resource:src\app.js,app.js /resource:src\season\cities.json,cities.json /resource:src\season\season.js,season.js /resource:src\style.css,style.css /resource:src\icons.js,icons.js /resource:src\art.svg,art.svg /reference:System.Drawing.dll /resource:src\appearance.js,appearance.js /resource:src\appearance.css,appearance.css src\Ledger.cs
 if errorlevel 1 goto failed
 if /i "%~1"=="--build" (
     popd
